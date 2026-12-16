@@ -4,7 +4,9 @@
 <p align="center"><a href="#install">Install</a> · <a href="#menu">Menu</a> · <a href="#mix-your-own">Mix your own</a> · <a href="evals/RESULTS.md">Blind test</a></p>
 <p align="center"><a href="https://github.com/paulodearaujo/candyman/actions/workflows/plugin-load-check.yml"><img alt="Claude Code and hook checks" src="https://github.com/paulodearaujo/candyman/actions/workflows/plugin-load-check.yml/badge.svg"></a> <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-8657ce"></a></p>
 
-Use `mushrooms` when the first idea could belong to anyone. Use `mescaline` when the first screen could belong to any product.
+Use `mushrooms` when the first idea could belong to anyone. Try `mescaline` when the first screen could belong to any product.
+
+**Mescaline is a work in progress (WIP).** Its interface designs are still inconsistent. Review the rendered result and exercise the main interaction before shipping.
 
 Pick a mode before your first question or switch halfway through a conversation.
 
@@ -19,7 +21,7 @@ Start a new session. Send `/candyman`, then your task. For the full plugin, [cho
 | When you want to… | Order | What it does |
 | --- | --- | --- |
 | Find a hook for a post, lesson or product | [mushrooms](skills/candyman/references/mushrooms.md) | Imagines a slightly different client and spots the pitch that could go to either one. |
-| Design an interface with a point of view | [mescaline](skills/candyman/references/mescaline.md) | Studies relevant references, explores different compositions, and picks what fits the product and its stack. |
+| Design an interface with a point of view | [mescaline](skills/candyman/references/mescaline.md) | Consults platform guidance, explores visual directions, and checks the result on its target platform. |
 
 The names describe ways of working. A mode stays selected when you change topics, but it sits out unrelated tasks and exact answers.
 
@@ -81,7 +83,7 @@ OpenCode and Copilot commands are in [the OpenCode plugin](.opencode/plugins/can
 
 ## Does it help?
 
-In [blind comparisons](evals/RESULTS.md), `mushrooms` won 8 of 20 real brainstorming requests against no skill, lost 5 and tied 7. In a four-brief design comparison with shared reference notes, `mescaline` won twice against no skill, lost once and tied once. These are small samples, not guarantees.
+In a [blind comparison](evals/RESULTS.md), `mushrooms` won 8 of 20 brainstorming requests against no skill, lost 5, and tied 7. In the latest prerelease Mescaline browser evaluation, the no-skill control produced a working rental site; Mescaline's entry point referenced missing CSS and JavaScript. That result measures delivery, not the visual quality of two finished sites.
 
 [Run your own comparison](evals/README.md)
 
@@ -90,3 +92,5 @@ In [blind comparisons](evals/RESULTS.md), `mushrooms` won 8 of 20 real brainstor
 Run `npm test` for adapter checks. With OMP installed, run `python3 scripts/check_pi_extension.py --runtime omp` to exercise the actual session without model calls. [Example tasks](evals/evals.json) cover each mode and the mix.
 
 Plugin infrastructure adapted from [i-have-adhd](https://github.com/ayghri/i-have-adhd/tree/658a9d0ff51e087300d864d8fa3569426337f997). Catalog inspired by [DOSED](https://github.com/KrishnaShettyDev/dosed). See [LICENSE](LICENSE).
+
+Mescaline adapts visual direction selection, prototype fidelity, and finish review from [Impeccable by Paul Bakaus](https://github.com/pbakaus/impeccable/tree/637e3adaa1adc72a38bbb80c82e1f200f239ceec). Candyman does not bundle its runner, hooks, or assets.

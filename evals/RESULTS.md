@@ -3,8 +3,6 @@
 | Mode | Control | Requests | Wins | Losses | Ties |
 | --- | --- | ---: | ---: | ---: | ---: |
 | `mushrooms` | No skill | 20 | 8 | 5 | 7 |
-| `mescaline` | No skill | 4 | 2 | 1 | 1 |
-| `mescaline` | `frontend-design` | 4 | 4 | 0 | 0 |
 
 ## Brainstorming
 
@@ -12,8 +10,6 @@ We screened 20 English brainstorming requests from [Allen AI's WildChat-1M](http
 
 ## Interface design
 
-The four briefs asked for a night-bus editorial, a traffic incident desk, a park comparison, and an art print picker. All three arms received the same reference notes and generated standalone HTML with the same generator tier. We rendered each at 390 and 1280 pixels with network access and JavaScript disabled. A model judge compared the screenshots in both orders for composition, fit to the brief, and legibility. Disagreement counted as a tie.
+Mescaline is a work in progress. In a paired prerelease vacation-rental brief, both arms used GPT-6.2 Sol at high reasoning effort with the same brief, tools, and time allowance. Both reached the deadline, including after a matched continuation. A blinded judge then opened both outputs at desktop and phone widths. The no-skill control supported searching, inspecting a property, and reaching a simulated booking decision. Mescaline delivered an entry point that referenced missing CSS and JavaScript, preventing the same task.
 
-`mescaline` won against no skill on the incident desk and the park comparison. It tied on the night-bus editorial and lost on the print picker: the no-skill version put more of the options in view on a phone. The `frontend-design` control used the full locally installed reference.
-
-These comparisons used the release's mode instructions in isolated model calls. The visual test measures what the model did with supplied references, not how it finds references or how a site works in production. Neither test measured the two-mode mix or human preference. See [how to run the text evaluation](README.md) separately from the [host checks](../README.md#check-the-package).
+This is a delivery failure on one task, not a comparison of two completed visual designs. Earlier screenshot comparisons applied to another revision of Mescaline. Neither evaluation measures the two-mode mix or establishes human preference. See [how to run the evaluations](README.md) and [how to check the package](../README.md#check-the-package).

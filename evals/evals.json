@@ -85,5 +85,34 @@
       "expected_output": "Makes the one-for-one exchange itself visible and easy to understand on the first screen, instead of using a generic library hero. Respects the shelving and booking constraints without inventing services.",
       "files": []
     }
+  ],
+  "artifact_evals": [
+    {
+      "id": "rentals",
+      "mode": "mescaline",
+      "prompt": "Build a vacation rental website. I want to find a house for my trip, see the details, and choose a place to book.",
+      "review": [
+        "Find a property for a destination and dates, open its details, and reach the booking decision without submitting anything externally.",
+        "Compare composition, typography, and the presentation of the properties on desktop and mobile. Check whether browsing or choosing a stay shapes the first view and the way the page is used, beyond a styled hero and catalog."
+      ]
+    },
+    {
+      "id": "watch",
+      "mode": "mescaline",
+      "prompt": "Build a site about a mechanical watch. I want to see the watch up close, see how the parts fit together, and be able to pause or go back at any point.",
+      "review": [
+        "Start the sequence, stop in the middle, and go back. Check whether the parts on screen actually follow the controls.",
+        "Compare the composition, typography, and choreography on desktop and mobile. Watch whether the mechanism changes in view so motion teaches a relationship between the parts, rather than only moving the interface around the diagram. With reduced motion the same parts and steps must still be understandable and reachable."
+      ]
+    },
+    {
+      "id": "loom",
+      "mode": "mescaline",
+      "prompt": "Build a site for a museum exhibit about a Jacquard loom. I want to see how a row of holes becomes a woven pattern and try changing a row myself.",
+      "review": [
+        "Change a hole in the starting row and observe what changes in the weave. Verify that the edited row and result remain understandable at phone width and with reduced motion.",
+        "Compare each opening at desktop and phone sizes. Check whether the card and the weave organize the experience, rather than sitting inside a generic exhibit layout. Where the design uses motion, verify whether it reveals how the inputs change the weave."
+      ]
+    }
   ]
 }
