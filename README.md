@@ -12,7 +12,7 @@ Same prompt, different headspace. Pick a Candyman mode or mix your own.
 npx skills add paulodearaujo/candyman --skill candyman
 ```
 
-Start a new session. Send `/candyman`, then your task. For the full plugin, [choose your client](#install).
+This installs the skill and its references, not the full plugin. Select your client, start a new session, and ask “Use the Candyman skill in mushrooms mode.” For the native extension or plugin, [choose your client](#install) instead.
 
 ## Menu
 
@@ -40,24 +40,41 @@ The first relevant mode leads. Other relevant modes check the same answer. A new
 
 ## Install
 
+Choose one installation method per client. These commands do not require a manual clone unless you want to try the OpenCode adapter from a checkout.
+
 <details>
-<summary><strong>OMP or Pi</strong></summary>
+<summary><strong>OMP</strong></summary>
 
-From a local checkout, run `omp -e .` or `pi -e .` to try it. For a persistent installation from the checkout, use `omp install .` or `pi install .`. Use `--candyman` to start enabled.
+```sh
+omp install 'github:paulodearaujo/candyman#main'
+```
 
-Each session saves its own selection. When you switch modes, the extension removes earlier Candyman rule messages from the model's input without deleting your conversation. Resuming a session refreshes the selected rules if the files have changed.
+Restart OMP and run `/candyman mushrooms`. The [Git install](https://omp.sh/docs/plugins#install-from-npm-git-or-a-local-folder) loads the extension and skill.
 
 </details>
 
 <details>
-<summary><strong>Claude Code</strong></summary>
+<summary><strong>Pi</strong></summary>
 
-```text
-/plugin marketplace add paulodearaujo/candyman
-/plugin install candyman@candyman
+```sh
+pi install 'git:github.com/paulodearaujo/candyman@main'
 ```
 
-Use the plugin command `/candyman:candyman mushrooms mescaline` if your client namespaces skills.
+Start a new Pi session and run `/candyman mushrooms`. The [Git package](https://docs.pi.dev/latest/packages) loads the extension and skill.
+
+</details>
+
+In OMP and Pi, use `--candyman` to start with Mushrooms enabled. Each session saves its own selection. Switching modes keeps your conversation and removes superseded Candyman rules from the model's current input.
+
+<details>
+<summary><strong>Claude Code</strong></summary>
+
+```sh
+claude plugin marketplace add paulodearaujo/candyman
+claude plugin install candyman@candyman
+```
+
+Start a new Claude Code session and run `/candyman:candyman mushrooms`.
 
 </details>
 
@@ -69,16 +86,34 @@ codex plugin marketplace add paulodearaujo/candyman
 codex plugin add candyman@candyman
 ```
 
-Invoke `$candyman mushrooms mescaline`. The [session guide](skills/candyman/SKILL.md) tells the agent to read only the selected files in [references](skills/candyman/references/). Skill-only clients rely on the model following those instructions rather than the OMP/Pi parser.
+Start a new Codex session and invoke `$candyman mushrooms`.
 
 </details>
 
 <details>
-<summary><strong>Other clients</strong></summary>
+<summary><strong>GitHub Copilot CLI</strong></summary>
 
-OpenCode and Copilot commands are in [the OpenCode plugin](.opencode/plugins/candyman.mjs) and [Copilot integration](com.github.copilot/commands/candyman.md). Claude Code and Codex users can opt into automatic activation by creating `~/.claude/.candyman-always`; remove that file to disable automatic startup.
+```sh
+copilot plugin marketplace add paulodearaujo/candyman
+copilot plugin install candyman@candyman
+```
+
+Start a new session and ask “Use the Candyman skill in mushrooms mode.” The CLI accepts the repo's [Claude-compatible marketplace catalog](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference#marketplacejson).
 
 </details>
+
+<details>
+<summary><strong>OpenCode</strong></summary>
+
+```sh
+npx skills add paulodearaujo/candyman --skill candyman -a opencode
+```
+
+Run the command in the project where you want the skill. Start a new session and ask “Use the Candyman skill in mushrooms mode.” This does not register `/candyman`. To try the [native adapter](.opencode/plugins/candyman.mjs), start `opencode` from a Candyman checkout.
+
+</details>
+
+Outside the OMP and Pi extensions, mode changes rely on the client following the [skill instructions](skills/candyman/SKILL.md). Claude Code and Codex plugin users can opt into automatic activation by creating `~/.claude/.candyman-always`; remove it to disable automatic startup.
 
 ## Does it help?
 
