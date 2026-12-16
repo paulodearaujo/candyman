@@ -34,8 +34,8 @@ jobs:
         with:
           python-version: "3.x"
       # Agent Plugins 1.0 `extensions.com.openai.hooks` support landed in
-      # openai/codex#65316 (0.176.0-alpha); drop `@alpha` once it reaches latest.
+      # openai/codex#65316 (0.176.0-alpha) and is available in stable builds.
       - name: Install Codex CLI
-        run: npm install -g @openai/codex@alpha
+        run: npm install -g @openai/codex@0.178.0
       - name: Verify Codex plugin and SessionStart always-on hook
         run: python3 scripts/check_codex_plugin.py
