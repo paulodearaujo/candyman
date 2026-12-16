@@ -1,6 +1,8 @@
 import {
   contextMessages,
-  latestMarkerIsActive,
+  newestMarker,
+  withoutSupersededMarkers,
+  type ContextMessageMarker,
 } from "../extensions/context-compat";
 
 const ACTIVE = "candyman-rules";
@@ -10,6 +12,22 @@ function assert(condition: unknown, message: string): asserts condition {
   if (!condition) {
     throw new Error(message);
   }
+}
+
+function frozen(messages: ContextMessageMarker[]): ContextMessageMarker[] {
+  messages.forEach(message => Object.freeze(message));
+  Object.freeze(messages);
+  return messages;
+}
+
+function sameItems(
+  actual: readonly ContextMessageMarker[],
+  expected: readonly ContextMessageMarker[],
+): boolean {
+  return (
+    actual.length === expected.length &&
+    actual.every((message, index) => message === expected[index])
+  );
 }
 
 async function main(): Promise<void> {
@@ -74,42 +92,135 @@ async function main(): Promise<void> {
     "Rejected context reads must fail open",
   );
 
+  const rulesV1 = { role: "custom", customType: ACTIVE, content: "v1" };
+  const rulesV2 = { role: "custom", customType: ACTIVE, content: "v2" };
+  const off = { role: "custom", customType: DISABLED, content: "off" };
+  const user = { role: "user", content: "hi" };
+  const assistant = { role: "assistant", content: "hello" };
+
   assert(
-    latestMarkerIsActive(
-      [
-        { role: "custom", customType: ACTIVE },
-        { role: "custom", customType: DISABLED },
-        { role: "custom", customType: ACTIVE },
-      ],
-      ACTIVE,
-      DISABLED,
-    ),
+    newestMarker([rulesV1, off, rulesV2, user], ACTIVE, DISABLED) === rulesV2,
     "OMP marker ordering was not preserved",
   );
 
   assert(
-    !latestMarkerIsActive(
+    newestMarker(
       [
         { type: "custom_message", customType: ACTIVE },
         { type: "custom_message", customType: DISABLED },
       ],
       ACTIVE,
       DISABLED,
-    ),
+    )?.customType === DISABLED,
     "Pi marker ordering was not preserved",
   );
 
   assert(
-    !latestMarkerIsActive(
+    newestMarker(
       [
         { role: "user", customType: ACTIVE },
         { type: "message", customType: ACTIVE },
       ],
       ACTIVE,
       DISABLED,
-    ),
-    "Ordinary messages must not activate the rules",
+    ) === undefined,
+    "Ordinary messages must not count as markers",
   );
+
+  // Restore compares this content with freshly generated rules, so stale rules
+  // persisted before an update must reach the caller intact from both runtimes.
+  assert(
+    newestMarker(
+      await contextMessages({
+        buildSessionContext: async () => ({ messages: [rulesV1, user] }),
+      }),
+      ACTIVE,
+      DISABLED,
+    )?.content === "v1",
+    "Stale OMP rules content was not surfaced",
+  );
+
+  assert(
+    newestMarker(
+      await contextMessages({
+        buildContextEntries: async () => [
+          { type: "custom_message", customType: ACTIVE, content: "v1" },
+        ],
+      }),
+      ACTIVE,
+      DISABLED,
+    )?.content === "v1",
+    "Stale Pi rules content was not surfaced",
+  );
+
+  const switched = frozen([user, rulesV1, assistant, rulesV2, user]);
+  assert(
+    sameItems(withoutSupersededMarkers(switched, ACTIVE, DISABLED), [
+      user,
+      assistant,
+      rulesV2,
+      user,
+    ]),
+    "Switching must leave only the newest ruleset in context",
+  );
+
+  const turnedOff = frozen([rulesV1, user, off, assistant]);
+  assert(
+    sameItems(withoutSupersededMarkers(turnedOff, ACTIVE, DISABLED), [
+      user,
+      off,
+      assistant,
+    ]),
+    "Turning off must keep only the newest off notice",
+  );
+
+  const reactivated = frozen([rulesV1, user, off, assistant, rulesV2]);
+  assert(
+    sameItems(withoutSupersededMarkers(reactivated, ACTIVE, DISABLED), [
+      user,
+      assistant,
+      rulesV2,
+    ]),
+    "Reactivation must drop the earlier ruleset and off notice",
+  );
+
+  const userLookalike = { role: "user", customType: ACTIVE, content: "v0" };
+  const entryLookalike = { type: "message", customType: DISABLED };
+  const otherPlugin = { role: "custom", customType: "other", content: "x" };
+  const piRules = { type: "custom_message", customType: ACTIVE, content: "v1" };
+  const mixed = frozen([
+    userLookalike,
+    piRules,
+    otherPlugin,
+    entryLookalike,
+    rulesV2,
+  ]);
+  assert(
+    sameItems(withoutSupersededMarkers(mixed, ACTIVE, DISABLED), [
+      userLookalike,
+      otherPlugin,
+      entryLookalike,
+      rulesV2,
+    ]),
+    "Only Candyman custom markers may be removed",
+  );
+
+  // Frozen inputs make any in-place edit throw, so passing proves the session
+  // history handed to the hook is never mutated.
+  assert(
+    sameItems(switched, [user, rulesV1, assistant, rulesV2, user]),
+    "Context input must not be mutated",
+  );
+
+  for (const current of [
+    frozen([user, rulesV1, assistant]),
+    frozen([user, userLookalike, otherPlugin]),
+  ]) {
+    assert(
+      withoutSupersededMarkers(current, ACTIVE, DISABLED) === current,
+      "Context without superseded markers must not be copied",
+    );
+  }
 
   console.log("Pi/OMP context compatibility checks passed");
 }
