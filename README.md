@@ -1,7 +1,7 @@
 <p align="center"><img src="logo.png" width="140" height="140" alt="Candyman in a purple fedora, holding a rainbow lollipop"></p>
 <h1 align="center">Candyman</h1>
 <p align="center"><strong>Your AI’s favorite dealer.</strong></p>
-<p align="center"><a href="#install">Install</a> · <a href="#menu">Menu</a> · <a href="#mix-your-own">Mix your own</a> · <a href="evals/RESULTS.md">Blind test</a></p>
+<p align="center"><a href="#install">Install</a> · <a href="#menu">Menu</a> · <a href="#mix-your-own">Mix your own</a> · <a href="evals/evidence/9d32524.json">Eval evidence</a></p>
 <p align="center"><a href="https://github.com/paulodearaujo/candyman/actions/workflows/plugin-load-check.yml"><img alt="Claude Code and hook checks" src="https://github.com/paulodearaujo/candyman/actions/workflows/plugin-load-check.yml/badge.svg"></a> <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-8657ce"></a></p>
 
 Use `mushrooms` when the first idea could belong to anyone. Try `mescaline` when the first screen could belong to any product.
@@ -84,7 +84,17 @@ OpenCode and Copilot commands are in [the OpenCode plugin](.opencode/plugins/can
 
 ## Does it help?
 
-A [blind comparison of the original 2.0 reference](evals/RESULTS.md) gave `mushrooms` 8 unanimous wins and 5 unanimous losses against no skill. There were no unanimous ties; judges or presentation orders disagreed on 7 of 20 requests. In the prerelease Mescaline browser evaluation, the no-skill control produced a working rental site; Mescaline's entry point referenced missing CSS and JavaScript. That result measures delivery, not the visual quality of two finished sites.
+We ran the full 25-case English catalog with and without Candyman. The table separates quality preference from delivery. Exact controls check delivery only.
+
+| Mode | Cases | Wins | Losses | Ties | Disagreements | Exact controls | Delivery passes: with / without |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Mushrooms | 14 | 4 | 1 | 0 | 8 | 1 | 11 / 9 |
+| MDMA | 4 | 0 | 0 | 2 | 1 | 1 | 3 / 3 |
+| Mescaline: design briefs | 3 | 2 | 1 | 0 | 0 | 0 | 2 / 2 |
+| Mescaline: browser sites | 3 | 2 | 1 | 0 | 0 | 0 | 3 / 3 |
+| Mushrooms + Mescaline | 1 | 1 | 0 | 0 | 0 | 0 | 1 / 1 |
+
+The catalog is a regression check, not evidence of a general advantage. The [raw JSON](evals/evidence/9d32524.json) contains the paired answers, individual votes, label mappings, and checks. The [browser archive](evals/evidence/9d32524-browser.tar.gz) contains the six judged sites and original screenshots.
 
 [Run your own comparison](evals/README.md)
 

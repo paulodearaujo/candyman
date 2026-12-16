@@ -1,6 +1,6 @@
 # Evaluate Candyman
 
-Read the [release results](RESULTS.md) for the recorded release comparisons. Use the text runner for response quality and the artifact protocol below when the answer is a working site.
+The [evidence directory](evidence/) contains the exact requests, responses, blind votes and delivery checks for published comparisons. Use the text runner for response quality and the browser protocol for working sites.
 
 ## Choose what to run
 
@@ -59,10 +59,22 @@ Size the study by **decisive request pairs**, not by calls. As a planning exampl
 
 Report all request outcomes alongside the decisive-pair win rate and its 95% exact binomial interval. A high rate among a few decisive pairs cannot stand in for coverage or resolve disagreements. Two generation calls per text case are enough for a single matched sample; reuse those exact answers for every blind review. Budget browser builds and reviews separately. Rerun only the affected slice during iteration, then run the locked confirmation once for the release claim.
 
+## Audit a published run
+
+Open its JSON in [evidence/](evidence/). Each case keeps the original task, both text answers where applicable, the A/B assignment for each review, and the individual verdicts. Browser entries record what the judge tried and observed and link to the available artifacts. Runtime transcripts and credentials are not publication evidence.
+
+Recompute the counts from the individual reviews without generating or judging anything:
+
+```sh
+python3 scripts/run_evals.py report evals/evidence/9d32524.json
+```
+
+Download the browser archive named in the evidence JSON to see the original captures or replay the sites. The archive contains the judged pages under `sites/<case>/A` and `sites/<case>/B`, and the raw captures under `captures/`. Verify its SHA-256 against the JSON. To replay, extract it, serve `sites/` from a loopback HTTP server and open the case's `A/index.html` and `B/index.html` in a disposable browser profile. Follow the review steps before reading the label mapping or verdicts.
+
 ## Browser artifact cases
 
 Pick a case from `artifact_evals` in [evals.json](evals.json). The text runner does not run these cases.
 
 1. **Generate a fresh with-skill/no-skill pair.** Start two coding agents with the same model, reasoning effort, tools, and time allowance. Give each the exact `prompt` and a separate output directory. Ask both to save a browser entry point at `index.html` and keep any local assets with it. The candidate receives the case's Candyman mode; the baseline receives no design skill. Neither sees `review`, supplied references, or the other output. Give both network, file and terminal tools, and access to a disposable browser so they can research and inspect their own work. Comparisons between revisions supplement this pair, not replace it. Regenerate both arms if the brief, model, effort, or tools change.
 2. **Review the sites blind.** Give a separate judge the raw directories under neutral labels, the original brief, and `review`. The judge opens each page in a fresh browser session and performs the task on both before scoring. It checks desktop and mobile, plus reduced motion where called for. It records what changed on screen, failures and supporting captures. Source code, generator notes, and stills alone do not establish that a control or animation works. Never use a personal browser profile or submit a real booking.
-3. **Apply separate gates before comparing.** Mark each site pass, fail, or unverified for task completion, task-specific composition, visual direction and finish, and scene-level motion where it matters. Check the arrangement independently of decor, then judge the actual type, color fields, materials, imagery, framing and rhythm on their own. Compare finished views across unrelated briefs when available: if they repeat the same visual language without a shared design-system requirement, fail visual direction even if their interactions differ. Motion must visibly change the subject or space; control feedback and stills alone do not prove it. Both sites can fail. Report preference separately and unblind only after the verdict. Keep raw sites, traces, judging notes and evidence under `evals/results/` or `candyman-workspace/`; reserve `RESULTS.md` for release findings.
+3. **Apply separate gates before comparing.** Mark each site pass, fail, or unverified for task completion, task-specific composition, visual direction and finish, and scene-level motion where it matters. Check the arrangement independently of decor, then judge type, color, materials, imagery, framing and rhythm. If unrelated briefs repeat a visual language without a shared design-system requirement, fail visual direction even if the interactions differ. Motion must visibly change the subject or space; control feedback and stills alone do not prove it. Both sites can fail. Record visual preference separately and unblind only after the verdict. Keep working files and execution traces under `evals/results/` or `candyman-workspace/`. Publish reviewed outputs and evidence, not the execution traces.

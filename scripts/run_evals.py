@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate, run, and score paired response-quality evaluations."""
+"""Validate, run, score, and report paired evaluations."""
 
 import argparse
 import json
@@ -516,6 +516,33 @@ def score(args: argparse.Namespace) -> int:
     return 0
 
 
+def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON key: {key!r}")
+        result[key] = value
+    return result
+
+
+def report(args: argparse.Namespace) -> int:
+    if __package__:
+        from .report_evals import build_report
+    else:
+        from report_evals import build_report
+
+    try:
+        evidence = json.loads(
+            args.evidence.read_text(encoding="utf-8"), object_pairs_hook=_unique_json_object
+        )
+        output = json.dumps(build_report(evidence), indent=2, ensure_ascii=False, allow_nan=False)
+    except (OSError, ValueError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+    print(output)
+    return 0
+
+
 def measure(args: argparse.Namespace) -> int:
     print(json.dumps(summarize_usage(read_jsonl(args.responses)), indent=2, allow_nan=False))
     return 0
@@ -534,6 +561,10 @@ def _build_parser() -> argparse.ArgumentParser:
     score_parser = subparsers.add_parser("score", help="Aggregate judged score rows")
     score_parser.add_argument("scores", type=Path)
     score_parser.set_defaults(handler=score)
+
+    report_parser = subparsers.add_parser("report", help="Recompute a JSON report from recorded blind reviews")
+    report_parser.add_argument("evidence", type=Path)
+    report_parser.set_defaults(handler=report)
 
     measure_parser = subparsers.add_parser(
         "measure", help="Aggregate token and cost usage from recorded responses"
