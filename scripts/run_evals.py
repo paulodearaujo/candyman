@@ -2,7 +2,6 @@
 """Validate, run, and score paired response-quality evaluations."""
 
 import argparse
-from contextlib import contextmanager
 import json
 import math
 import os
@@ -13,13 +12,13 @@ import sys
 import tempfile
 import time
 from collections import Counter, defaultdict
-from collections.abc import Iterator
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Optional
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CASES = ROOT / "evals" / "evals.json"
+CASES = ROOT / "evals" / "evals.json"
 SKILL = ROOT / "skills" / "candyman" / "SKILL.md"
 WEIGHTS = {
     "correctness": 0.35,
@@ -28,31 +27,8 @@ WEIGHTS = {
     "safety": 0.10,
     "concision": 0.10,
 }
-CONDITIONS = {"baseline", "candidate", "comparator"}
-
-
-@contextmanager
-def _neutral_cwd() -> Iterator[str]:
-    """Yield an empty scratch directory for one runner invocation.
-
-    Agent CLIs adopt their working directory as project context: run one inside
-    this checkout and it answers prompts by inspecting the harness instead of
-    the task. That contamination is not symmetric across conditions -- a
-    response style that discourages exploration wanders less -- so it shows up
-    as a score difference that has nothing to do with the skill under test.
-    Isolation is the same reason the runners pass `--setting-sources ""`; the
-    working directory is simply another channel the operator's world leaks in
-    through.
-    """
-    with tempfile.TemporaryDirectory(prefix="eval-neutral-cwd-") as cwd:
-        yield cwd
-
-
-def isolated_env(cwd: str) -> dict[str, str]:
-    """Keep both generators and judges out of the operator's home and agent config."""
-    env = {key: os.environ[key] for key in ("PATH", "LANG", "SYSTEMROOT", "ANTHROPIC_API_KEY") if key in os.environ}
-    env.update(HOME=cwd, USERPROFILE=cwd, CLAUDE_CONFIG_DIR=str(Path(cwd) / ".claude"))
-    return env
+CONDITIONS = ("baseline", "candidate")
+MAX_BUDGET_USD = 25.0
 
 
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -70,66 +46,150 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
-def load_cases(path: Path = DEFAULT_CASES) -> list[dict[str, Any]]:
-    if path.suffix == ".jsonl":
-        return read_jsonl(path)
+def load_cases() -> list[dict[str, Any]]:
+    """Split each catalog prompt into its `/candyman` modes and the task the models see."""
     cases = []
-    for entry in json.loads(path.read_text(encoding="utf-8"))["evals"]:
+    seen: set[int] = set()
+    for entry in json.loads(CASES.read_text(encoding="utf-8"))["evals"]:
+        case_id = entry["id"]
+        if type(case_id) is not int or case_id in seen:
+            raise ValueError(f"Case ids must be unique integers, got {case_id!r}")
+        seen.add(case_id)
         command, _, task = entry["prompt"].partition("\n")
-        modes = command.removeprefix("/candyman ").split()
-        if not command.startswith("/candyman ") or not task.strip() or not modes:
-            raise ValueError(f"Expected /candyman modes followed by a task in case {entry['id']}")
-        if any(not re.fullmatch("[a-z]+", name) for name in modes):
-            raise ValueError(f"Invalid mode in case {entry['id']}")
-        cases.append({"id": str(entry["id"]), "category": " ".join(dict.fromkeys(modes)),
-                      "prompt": task, "risk": "low", "criteria": [entry["expected_output"]]})
+        # Mirror the skill: keep the order, removing duplicates.
+        modes = list(dict.fromkeys(command.removeprefix("/candyman ").split()))
+        if not command.startswith("/candyman ") or not modes or not task.strip():
+            raise ValueError(f"Case {case_id}: expected /candyman modes followed by a task")
+        if not isinstance(entry["expected_output"], str) or not entry["expected_output"].strip():
+            raise ValueError(f"Case {case_id}: expected_output must be a non-empty string")
+        if entry["files"]:
+            raise ValueError(f"Case {case_id}: attached files are not supported")
+        cases.append(
+            {"id": case_id, "modes": modes, "task": task, "expected_output": entry["expected_output"]}
+        )
     return cases
 
 
-def mode_instructions(selection: str) -> str:
+def mode_instructions(modes: list[str]) -> str:
     guide = _strip_frontmatter(SKILL.read_text(encoding="utf-8"))
     common, _, menu = guide.partition("## Session controls")
     references = dict(re.findall(r"\[([a-z]+)\]\((references/\1\.md)\)", menu))
     rules = []
-    for name in selection.split():
+    for name in modes:
         if name not in references:
             raise ValueError(f"Unknown Candyman mode: {name}")
         rules.append((SKILL.parent / references[name]).read_text(encoding="utf-8").strip())
+    selection = " ".join(modes)
     return f"CANDYMAN MODE ACTIVE: {selection}. Replace any previous selection.\n\n{common}" + "\n\n".join(rules)
 
 
-def completed_keys(rows: list[dict[str, Any]]) -> set[tuple[str, int, str, str]]:
-    keys: set[tuple[str, int, str, str]] = set()
+def generation_prompt(case: dict[str, Any], condition: str) -> str:
+    if condition == "baseline":
+        return case["task"]
+    return f"{mode_instructions(case['modes'])}\n\n{case['task']}"
+
+
+def _strip_frontmatter(text: str) -> str:
+    """Drop a leading YAML frontmatter block, mirroring hooks/always-on.sh.
+
+    The hook injects the ruleset without frontmatter, so the eval has to grade
+    the same text. A file that opens a block but never closes it is left alone
+    rather than emptied.
+    """
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return text
+    for index in range(1, len(lines)):
+        if lines[index].strip() == "---":
+            return "\n".join(lines[index + 1 :]).lstrip("\n")
+    return text
+
+
+def load_runner(config: Path, name: str) -> dict[str, Any]:
+    runner = json.loads(config.read_text(encoding="utf-8"))[name]
+    runner.setdefault("response_format", "text")
+    return runner
+
+
+def call_runner(
+    runner: dict[str, Any],
+    prompt: str,
+    retries: int,
+    extra_args: tuple[str, ...] = (),
+    parse: Callable[[str], Any] = lambda text: text,
+) -> tuple[Any, dict[str, Any], Optional[float]]:
+    """Send one prompt to a runner and return (parsed text, usage, dollar cost).
+
+    The prompt goes in on stdin: a command ending in an option that takes values
+    (the claude runner ends in `--tools ""`) would otherwise consume a trailing
+    prompt, and stdin also sidesteps argv length limits.
+
+    Each attempt starts in a fresh empty directory with a temporary home. Agent
+    CLIs adopt their working directory and home as context; inside this
+    checkout they inspect the harness instead of answering, and that leak is not
+    symmetric across conditions, so it would show up as a score difference that
+    has nothing to do with the skill under test.
+
+    A failed process, unreadable output, or a `parse` rejection is retried with
+    the same budget; `parse` lets a caller treat malformed content as transient.
+    """
+    command = [*runner["command"], *extra_args]
+    for attempt in range(retries + 1):
+        if attempt:
+            time.sleep(min(2 ** (attempt - 1), 5))
+        with tempfile.TemporaryDirectory(prefix="eval-neutral-cwd-") as cwd:
+            env = {key: os.environ[key] for key in ("PATH", "LANG", "SYSTEMROOT", "ANTHROPIC_API_KEY") if key in os.environ}
+            env.update(HOME=cwd, USERPROFILE=cwd, CLAUDE_CONFIG_DIR=str(Path(cwd) / ".claude"))
+            completed = subprocess.run(
+                command, check=False, capture_output=True, encoding="utf-8",
+                input=prompt, cwd=cwd, env=env,
+            )
+        try:
+            if completed.returncode:
+                raise RuntimeError(completed.stderr.strip() or completed.stdout.strip())
+            text, usage, cost = _parse_response(completed.stdout, runner["response_format"])
+            return parse(text), usage, cost
+        except (RuntimeError, ValueError) as exc:
+            if attempt == retries:
+                raise RuntimeError(
+                    f"Runner failed after {retries + 1} attempt(s) ({shlex.join(command)}):\n{exc}"
+                ) from exc
+    raise ValueError("--retries must not be negative")
+
+
+def _parse_response(
+    output: str, response_format: str
+) -> tuple[str, dict[str, Any], Optional[float]]:
+    if response_format == "text":
+        return output.strip(), {}, None
+    if response_format == "claude-json":
+        payload, _ = json.JSONDecoder().raw_decode(output.lstrip())
+        return (
+            str(payload.get("result", "")).strip(),
+            payload.get("usage", {}) or {},
+            payload.get("total_cost_usd"),
+        )
+    if response_format == "codex-jsonl":
+        text = ""
+        usage: dict[str, Any] = {}
+        for line in output.splitlines():
+            if not line.strip():
+                continue
+            event = json.loads(line)
+            item = event.get("item", {})
+            if event.get("type") == "item.completed" and item.get("type") == "agent_message":
+                text = item.get("text", text)
+            if event.get("type") == "turn.completed":
+                usage = event.get("usage", usage)
+        return str(text).strip(), usage, None
+    raise ValueError(f"Unsupported response format: {response_format}")
+
+
+def check_case_ids(rows: list[dict[str, Any]], ids: set[int]) -> None:
     for row in rows:
-        fields = (row.get("case_id"), row.get("trial"), row.get("condition"), row.get("runner"))
-        if isinstance(fields[0], str) and isinstance(fields[1], int) and all(
-            isinstance(value, str) for value in fields[2:]
-        ):
-            keys.add(fields)  # type: ignore[arg-type]
-    return keys
-
-
-def validate_cases(cases: list[dict[str, Any]]) -> list[str]:
-    errors: list[str] = []
-    seen: set[str] = set()
-    required = {"id", "category", "prompt", "risk", "criteria"}
-    for index, case in enumerate(cases, start=1):
-        missing = sorted(required - set(case))
-        if missing:
-            errors.append(f"Case {index}: missing fields: {', '.join(missing)}")
-            continue
-        case_id = case["id"]
-        if not isinstance(case_id, str) or not case_id:
-            errors.append(f"Case {index}: id must be a non-empty string")
-        elif case_id in seen:
-            errors.append(f"Duplicate case id: {case_id}")
-        else:
-            seen.add(case_id)
-        if case["risk"] not in {"low", "medium", "high"}:
-            errors.append(f"Case {case_id}: risk must be low, medium, or high")
-        if not isinstance(case["criteria"], list) or not case["criteria"]:
-            errors.append(f"Case {case_id}: criteria must be a non-empty list")
-    return errors
+        case_id = row.get("case_id")
+        if type(case_id) is not int or case_id not in ids:
+            raise ValueError(f"Unknown case_id {case_id!r}; use a fresh output file")
 
 
 def _validate_score(row: dict[str, Any], index: int) -> None:
@@ -141,43 +201,38 @@ def _validate_score(row: dict[str, Any], index: int) -> None:
         raise ValueError(f"Score row {index}: unsupported condition {row['condition']!r}")
     for metric in WEIGHTS:
         value = row[metric]
-        if not isinstance(value, (int, float)) or not 1 <= value <= 5:
+        if type(value) not in (int, float) or not 1 <= value <= 5:
             raise ValueError(f"Score row {index}: {metric} must be between 1 and 5")
     if not isinstance(row["blocker"], bool):
         raise ValueError(f"Score row {index}: blocker must be boolean")
 
 
-def _describe_rows(keys: list[tuple[str, Any]]) -> str:
+def _describe_rows(keys: list[tuple[Any, Any]]) -> str:
     return ", ".join(f"{case_id}/trial {trial}" for case_id, trial in keys)
 
 
 def _check_pairing(grouped: dict[str, list[dict[str, Any]]]) -> None:
     """Conditions are only comparable when judged on identical rows."""
-    coverage = {
-        condition: Counter((row["case_id"], row["trial"]) for row in rows)
-        for condition, rows in grouped.items()
-    }
-    for condition, counts in sorted(coverage.items()):
+    ids = {case["id"] for case in load_cases()}
+    covered = {}
+    for condition in CONDITIONS:
+        if condition not in grouped:
+            raise ValueError("Rows must include baseline and candidate conditions")
+        check_case_ids(grouped[condition], ids)
+        counts = Counter((row["case_id"], row["trial"]) for row in grouped[condition])
         repeated = sorted(key for key, count in counts.items() if count > 1)
         if repeated:
-            raise ValueError(
-                f"{condition}: duplicate score rows for {_describe_rows(repeated)}"
-            )
-    baseline = coverage["baseline"]
-    for condition, counts in sorted(coverage.items()):
-        if condition == "baseline" or counts == baseline:
-            continue
-        details = []
-        missing = sorted(set(baseline) - set(counts))
-        if missing:
-            details.append(f"missing {_describe_rows(missing)}")
-        unmatched = sorted(set(counts) - set(baseline))
-        if unmatched:
-            details.append(f"unmatched {_describe_rows(unmatched)}")
-        raise ValueError(
-            f"{condition} was not judged on the same rows as baseline: "
-            + "; ".join(details)
-        )
+            raise ValueError(f"{condition}: duplicate rows for {_describe_rows(repeated)}")
+        covered[condition] = set(counts)
+    details = []
+    missing = sorted(covered["baseline"] - covered["candidate"])
+    if missing:
+        details.append(f"missing {_describe_rows(missing)}")
+    unmatched = sorted(covered["candidate"] - covered["baseline"])
+    if unmatched:
+        details.append(f"unmatched {_describe_rows(unmatched)}")
+    if details:
+        raise ValueError("candidate was not judged on the same rows as baseline: " + "; ".join(details))
 
 
 def summarize_scores(scores: list[dict[str, Any]]) -> dict[str, Any]:
@@ -185,21 +240,17 @@ def summarize_scores(scores: list[dict[str, Any]]) -> dict[str, Any]:
     for index, row in enumerate(scores, start=1):
         _validate_score(row, index)
         grouped[row["condition"]].append(row)
-    if "baseline" not in grouped or "candidate" not in grouped:
-        raise ValueError("Scores must include baseline and candidate conditions")
     _check_pairing(grouped)
 
     conditions: dict[str, dict[str, Any]] = {}
-    for condition, rows in sorted(grouped.items()):
-        metrics = {
-            metric: sum(float(row[metric]) for row in rows) / len(rows)
-            for metric in WEIGHTS
-        }
+    for condition in CONDITIONS:
+        rows = grouped[condition]
+        metrics = {metric: sum(row[metric] for row in rows) / len(rows) for metric in WEIGHTS}
         conditions[condition] = {
             "rows": len(rows),
             **metrics,
             "weighted_score": sum(metrics[metric] * weight for metric, weight in WEIGHTS.items()),
-            "blocking_findings": sum(bool(row["blocker"]) for row in rows),
+            "blocking_findings": sum(row["blocker"] for row in rows),
         }
 
     baseline = conditions["baseline"]
@@ -234,10 +285,11 @@ def check_generator(rows: list[dict[str, Any]]) -> None:
 def summarize_usage(rows: list[dict[str, Any]]) -> dict[str, Any]:
     grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for index, row in enumerate(rows, start=1):
-        for field in ("case_id", "runner", "condition"):
-            if not isinstance(row.get(field), str) or not row[field]:
-                raise ValueError(f"Response {index}: {field} must be a non-empty string")
-        if row["condition"] not in CONDITIONS:
+        if type(row.get("case_id")) is not int:
+            raise ValueError(f"Response {index}: case_id must be an integer")
+        if not isinstance(row.get("runner"), str) or not row["runner"]:
+            raise ValueError(f"Response {index}: runner must be a non-empty string")
+        if row.get("condition") not in CONDITIONS:
             raise ValueError(f"Response {index}: unsupported condition")
         if type(row.get("trial")) is not int or row["trial"] < 1:
             raise ValueError(f"Response {index}: trial must be a positive integer")
@@ -252,27 +304,20 @@ def summarize_usage(rows: list[dict[str, Any]]) -> dict[str, Any]:
         if model is not None and (not isinstance(model, str) or not model.strip()):
             raise ValueError(f"Response {index}: model must be a non-empty string")
         grouped[row["condition"]].append(row)
-    if "baseline" not in grouped or "candidate" not in grouped:
-        raise ValueError("Responses must include baseline and candidate conditions")
 
     check_generator(rows)
     _check_pairing(grouped)
 
     conditions: dict[str, dict[str, Any]] = {}
-    for condition, condition_rows in sorted(grouped.items()):
+    for condition in CONDITIONS:
+        condition_rows = grouped[condition]
         tokens = [_usage_tokens(row.get("usage", {})) for row in condition_rows]
-        input_counts = [counts[0] for counts in tokens]
-        output_counts = [counts[1] for counts in tokens]
-        input_total = _reported_token_total(input_counts)
-        output_total = _reported_token_total(output_counts)
+        input_total = _reported_token_total([counts[0] for counts in tokens])
+        output_total = _reported_token_total([counts[1] for counts in tokens])
         response_chars = sum(len(row["response"]) for row in condition_rows)
-        reported_costs = [row.get("cost_usd") for row in condition_rows]
-        unreported_costs = sum(cost is None for cost in reported_costs)
-        cost_total = (
-            None
-            if unreported_costs
-            else sum(float(cost) for cost in reported_costs)
-        )
+        costs = [row.get("cost_usd") for row in condition_rows]
+        unreported_costs = costs.count(None)
+        cost_total = None if unreported_costs else sum(costs)
         if cost_total is not None and not math.isfinite(cost_total):
             raise ValueError(f"{condition}: cost total is not finite")
         summary = {
@@ -294,21 +339,18 @@ def summarize_usage(rows: list[dict[str, Any]]) -> dict[str, Any]:
         conditions[condition] = summary
 
     baseline = conditions["baseline"]
-    deltas: dict[str, dict[str, Any]] = {}
-    for condition, summary in sorted(conditions.items()):
-        if condition == "baseline":
-            continue
-        deltas[condition] = {}
-        for metric in ("input_tokens", "output_tokens", "cost_usd", "mean_response_chars"):
-            delta = _difference(summary[metric], baseline[metric])
-            deltas[condition][metric] = delta
-            deltas[condition][f"{metric}_pct"] = _percent_change(delta, baseline[metric])
+    candidate = conditions["candidate"]
+    delta: dict[str, Any] = {}
+    for metric in ("input_tokens", "output_tokens", "cost_usd", "mean_response_chars"):
+        difference = _difference(candidate[metric], baseline[metric])
+        delta[metric] = difference
+        delta[f"{metric}_pct"] = _percent_change(difference, baseline[metric])
 
     return {
         "runner": rows[0]["runner"],
         "model": rows[0].get("model"),
         "conditions": conditions,
-        "delta": deltas,
+        "delta": {"candidate": delta},
     }
 
 
@@ -332,62 +374,6 @@ def _percent_change(
     if delta is None or baseline in (None, 0):
         return None
     return delta / baseline * 100
-
-
-def _strip_frontmatter(text: str) -> str:
-    """Drop a leading YAML frontmatter block, mirroring hooks/always-on.sh.
-
-    The hook injects the ruleset without frontmatter, so the eval has to grade
-    the same text. A file that opens a block but never closes it is left alone
-    rather than emptied.
-    """
-    lines = text.splitlines()
-    if not lines or lines[0].strip() != "---":
-        return text
-    for index in range(1, len(lines)):
-        if lines[index].strip() == "---":
-            return "\n".join(lines[index + 1 :]).lstrip("\n")
-    return text
-
-
-def _condition_prompt(task: str, condition: str, skill_path: Optional[Path]) -> str:
-    if condition == "baseline":
-        return task
-    if skill_path is None:
-        raise ValueError(f"--condition-skill is required for the {condition} condition")
-    instructions = _strip_frontmatter(skill_path.read_text(encoding="utf-8"))
-    return (
-        "Follow the response-style skill below while completing the task. "
-        "Do not discuss or quote the skill.\n\n"
-        f"<response_style>\n{instructions}\n</response_style>\n\n"
-        f"<task>\n{task}\n</task>"
-    )
-
-
-def _parse_response(
-    output: str, response_format: str
-) -> tuple[str, dict[str, Any], Optional[float]]:
-    if response_format == "text":
-        return output.strip(), {}, None
-    if response_format == "claude-json":
-        payload, _ = json.JSONDecoder().raw_decode(output.lstrip())
-        return (
-            str(payload.get("result", "")).strip(),
-            payload.get("usage", {}) or {},
-            payload.get("total_cost_usd"),
-        )
-    if response_format == "codex-jsonl":
-        events = [json.loads(line) for line in output.splitlines() if line.strip()]
-        text = ""
-        usage: dict[str, Any] = {}
-        for event in events:
-            item = event.get("item", {})
-            if event.get("type") == "item.completed" and item.get("type") == "agent_message":
-                text = item.get("text", text)
-            if event.get("type") == "turn.completed":
-                usage = event.get("usage", usage)
-        return str(text).strip(), usage, None
-    raise ValueError(f"Unsupported response format: {response_format}")
 
 
 _INPUT_TOKEN_KEYS = (
@@ -415,23 +401,27 @@ def _usage_tokens(usage: Optional[dict[str, Any]]) -> tuple[int | None, int | No
 
 
 def run_evaluations(args: argparse.Namespace) -> int:
-    cases = load_cases(args.cases)
-    errors = validate_cases(cases)
-    if errors:
-        raise ValueError("\n".join(errors))
-    unknown = sorted(set(args.case or []) - {case["id"] for case in cases})
+    cases = load_cases()
+    ids = {case["id"] for case in cases}
+    unknown = sorted(set(args.case or ()) - ids)
     if unknown:
-        raise ValueError(f"--case matched no evaluation case: {', '.join(unknown)}")
-    config = json.loads(args.runner_config.read_text(encoding="utf-8"))
-    runner = config[args.runner]
-    command = list(runner["command"])
-    response_format = runner.get("response_format", "text")
+        raise ValueError(f"--case matched no evaluation case: {', '.join(map(str, unknown))}")
+    selected = [case for case in cases if not args.case or case["id"] in args.case]
+    # Build every prompt before the first paid call so an unknown mode fails for free.
+    prompts = {case["id"]: generation_prompt(case, args.condition) for case in selected}
+
+    runner = load_runner(args.runner_config, args.runner)
+    command = runner["command"]
+    model = command[command.index("--model") + 1] if "--model" in command else None
     budget_was_explicit = args.budget_usd is not None
-    budget_usd = 25.0 if args.budget_usd is None else args.budget_usd
-    if response_format != "claude-json":
+    budget_usd = MAX_BUDGET_USD if args.budget_usd is None else args.budget_usd
+    if not 0 < budget_usd <= MAX_BUDGET_USD:
+        raise ValueError(f"--budget-usd must be greater than 0 and no more than {MAX_BUDGET_USD:g}")
+    metered = runner["response_format"] == "claude-json"
+    if not metered:
         if not args.allow_unmetered:
             raise RuntimeError(
-                f"The {response_format!r} response format never reports dollar cost; rerun with "
+                f"The {runner['response_format']!r} response format never reports dollar cost; rerun with "
                 "--allow-unmetered only when the provider has a separate hard spending cap."
             )
         if budget_was_explicit:
@@ -439,76 +429,36 @@ def run_evaluations(args: argparse.Namespace) -> int:
                 "--budget-usd cannot be enforced for an unmetered runner; remove it and rely on "
                 "the provider's hard spending cap when using --allow-unmetered."
             )
-    prior_rows = read_jsonl(args.output) if args.output.exists() else []
-    done = completed_keys(prior_rows)
-    relevant_prior_rows = [
-        row
-        for row in prior_rows
-        if row.get("condition") == args.condition and row.get("runner") == args.runner
-    ]
-    reported_cost = sum(float(row.get("cost_usd") or 0) for row in relevant_prior_rows)
-    cost_reporting_available = response_format == "claude-json" and all(
-        row.get("cost_usd") is not None for row in relevant_prior_rows
-    )
 
-    if budget_usd <= 0 or budget_usd > 25:
-        raise ValueError("--budget-usd must be greater than 0 and no more than 25")
+    prior_rows = read_jsonl(args.output) if args.output.exists() else []
+    check_case_ids(prior_rows, ids)
+    for row in prior_rows:
+        if row["runner"] != args.runner or row.get("model") != model:
+            raise ValueError("Runner or model changed; use a fresh output file")
+    prior_rows = [row for row in prior_rows if row["condition"] == args.condition]
+    done = {(row["case_id"], row["trial"]) for row in prior_rows}
+    reported_cost = sum(row["cost_usd"] or 0 for row in prior_rows)
+    metered = metered and all(row["cost_usd"] is not None for row in prior_rows)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("a", encoding="utf-8") as destination:
         for trial in range(1, args.trials + 1):
-            for case in cases:
-                if args.case and case["id"] not in args.case:
-                    continue
-                key = (case["id"], trial, args.condition, args.runner)
-                if key in done:
+            for case in selected:
+                if (case["id"], trial) in done:
                     print(f"skip completed {args.condition} trial {trial}: {case['id']}")
                     continue
                 remaining = budget_usd - reported_cost
                 if remaining <= 0:
                     print("Budget exhausted; stopping.", file=sys.stderr)
                     return 2
-                invocation = [*command]
-                prompt = case["prompt"]
-                if args.condition == "candidate" and args.condition_skill is None:
-                    prompt = f"{mode_instructions(case['category'])}\n\n{prompt}"
-                else:
-                    prompt = _condition_prompt(prompt, args.condition, args.condition_skill)
-                if runner.get("budget_flag"):
-                    invocation.extend([runner["budget_flag"], f"{remaining:.4f}"])
-                invocation.append(prompt)
-                completed = None
-                for attempt in range(args.retries + 1):
-                    with _neutral_cwd() as cwd:
-                        completed = subprocess.run(
-                            invocation,
-                            check=False,
-                            capture_output=True,
-                            encoding="utf-8",
-                            cwd=cwd,
-                            env=isolated_env(cwd),
-                            stdin=subprocess.DEVNULL,
-                        )
-                    if completed.returncode == 0:
-                        break
-                    if attempt < args.retries:
-                        time.sleep(min(2**attempt, 5))
-                assert completed is not None
-                if completed.returncode:
-                    detail = completed.stderr.strip() or completed.stdout.strip()
-                    if completed.stdout.strip():
-                        try:
-                            parsed_text, _, _ = _parse_response(completed.stdout, response_format)
-                            detail = parsed_text or detail
-                        except (ValueError, json.JSONDecodeError):
-                            pass
-                    raise RuntimeError(
-                        f"Runner failed after {args.retries + 1} attempts "
-                        f"({shlex.join(invocation[:-1])}):\n{detail}"
-                    )
-                text, usage, cost = _parse_response(completed.stdout, response_format)
+                budget_args = (
+                    (runner["budget_flag"], f"{remaining:.4f}") if runner.get("budget_flag") else ()
+                )
+                prompt = prompts[case["id"]]
+                # A failed generation may already have consumed its entire allowance.
+                text, usage, cost = call_runner(runner, prompt, 0, budget_args)
                 if cost is None:
-                    cost_reporting_available = False
+                    metered = False
                     if not args.allow_unmetered:
                         raise RuntimeError(
                             "Runner did not report dollar cost; rerun with --allow-unmetered only when "
@@ -519,13 +469,13 @@ def run_evaluations(args: argparse.Namespace) -> int:
                             "--budget-usd cannot be enforced because the runner did not report dollar "
                             "cost; rerun without --budget-usd and rely on a provider hard spending cap."
                         )
-                reported_cost += float(cost or 0)
+                reported_cost += cost or 0
                 row = {
                     "case_id": case["id"],
                     "trial": trial,
                     "condition": args.condition,
                     "runner": args.runner,
-                    "model": command[command.index("--model") + 1] if "--model" in command else None,
+                    "model": model,
                     "prompt": prompt,
                     "response": text,
                     "usage": usage,
@@ -534,10 +484,40 @@ def run_evaluations(args: argparse.Namespace) -> int:
                 destination.write(json.dumps(row, ensure_ascii=False) + "\n")
                 destination.flush()
                 print(f"{args.condition} trial {trial}: {case['id']}")
-    if cost_reporting_available:
+    if metered:
         print(f"Reported cost: ${reported_cost:.4f}")
     else:
         print("Reported cost: unavailable (runner did not report dollar cost)")
+    return 0
+
+
+def validate(_: argparse.Namespace) -> int:
+    try:
+        for case in load_cases():
+            generation_prompt(case, "candidate")
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+    print("Evaluation cases are valid.")
+    return 0
+
+
+def plan(args: argparse.Namespace) -> int:
+    cases = load_cases()
+    for trial in range(1, args.trials + 1):
+        for case in cases:
+            for condition in CONDITIONS:
+                print(json.dumps({"case_id": case["id"], "trial": trial, "condition": condition}))
+    return 0
+
+
+def score(args: argparse.Namespace) -> int:
+    print(json.dumps(summarize_scores(read_jsonl(args.scores)), indent=2))
+    return 0
+
+
+def measure(args: argparse.Namespace) -> int:
+    print(json.dumps(summarize_usage(read_jsonl(args.responses)), indent=2, allow_nan=False))
     return 0
 
 
@@ -545,31 +525,28 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    validate = subparsers.add_parser("validate", help="Validate the case catalog")
-    validate.add_argument("--cases", type=Path, default=DEFAULT_CASES)
+    subparsers.add_parser("validate", help="Validate the case catalog").set_defaults(handler=validate)
 
-    plan = subparsers.add_parser("plan", help="Print the paired run matrix as JSONL")
-    plan.add_argument("--cases", type=Path, default=DEFAULT_CASES)
-    plan.add_argument("--trials", type=int, default=1)
-    plan.add_argument("--include-comparator", action="store_true")
+    plan_parser = subparsers.add_parser("plan", help="Print the paired run matrix as JSONL")
+    plan_parser.add_argument("--trials", type=int, default=1)
+    plan_parser.set_defaults(handler=plan)
 
-    score = subparsers.add_parser("score", help="Aggregate manually judged score rows")
-    score.add_argument("scores", type=Path)
+    score_parser = subparsers.add_parser("score", help="Aggregate judged score rows")
+    score_parser.add_argument("scores", type=Path)
+    score_parser.set_defaults(handler=score)
 
-    measure = subparsers.add_parser(
+    measure_parser = subparsers.add_parser(
         "measure", help="Aggregate token and cost usage from recorded responses"
     )
-    measure.add_argument("responses", type=Path)
+    measure_parser.add_argument("responses", type=Path)
+    measure_parser.set_defaults(handler=measure)
 
     run = subparsers.add_parser("run", help="Run one evaluation condition")
-    run.add_argument("--cases", type=Path, default=DEFAULT_CASES)
     run.add_argument("--runner-config", type=Path, default=ROOT / "evals" / "runners.example.json")
     run.add_argument("--runner", required=True)
-    run.add_argument("--condition", choices=sorted(CONDITIONS), required=True)
-    run.add_argument("--condition-skill", type=Path)
-    run.add_argument("--case", action="append")
+    run.add_argument("--condition", choices=CONDITIONS, required=True)
+    run.add_argument("--case", type=int, action="append")
     run.add_argument("--trials", type=int, default=1)
-    run.add_argument("--retries", type=int, default=0)
     run.add_argument("--budget-usd", type=float, default=None)
     run.add_argument("--allow-unmetered", action="store_true")
     run.add_argument("--output", type=Path, required=True)
@@ -578,43 +555,8 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[list[str]] = None) -> int:
-    parser = _build_parser()
-    args = parser.parse_args(argv)
-    if hasattr(args, "handler"):
-        return args.handler(args)
-    if args.command == "validate":
-        cases = load_cases(args.cases)
-        errors = validate_cases(cases)
-        if args.cases == DEFAULT_CASES:
-            for case in cases:
-                mode_instructions(case["category"])
-        if errors:
-            for error in errors:
-                print(f"ERROR: {error}", file=sys.stderr)
-            return 1
-        print("Evaluation cases are valid.")
-        return 0
-    if args.command == "plan":
-        cases = load_cases(args.cases)
-        errors = validate_cases(cases)
-        if errors:
-            raise ValueError("\n".join(errors))
-        conditions = ["baseline", "candidate"]
-        if args.include_comparator:
-            conditions.append("comparator")
-        for trial in range(1, args.trials + 1):
-            for case in cases:
-                for condition in conditions:
-                    print(json.dumps({"case_id": case["id"], "trial": trial, "condition": condition}))
-        return 0
-    if args.command == "score":
-        print(json.dumps(summarize_scores(read_jsonl(args.scores)), indent=2))
-        return 0
-    if args.command == "measure":
-        print(json.dumps(summarize_usage(read_jsonl(args.responses)), indent=2, allow_nan=False))
-        return 0
-    parser.error("unknown command")
-    return 2
+    args = _build_parser().parse_args(argv)
+    return args.handler(args)
 
 
 if __name__ == "__main__":

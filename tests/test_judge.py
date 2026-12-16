@@ -58,7 +58,7 @@ class GroupingTest(unittest.TestCase):
             ("casual-message", 1): {"baseline": "only one condition ran"},
         }
 
-        complete, incomplete = judge.partition_groups(groups, {"baseline", "candidate"})
+        complete, incomplete = judge.partition_groups(groups)
 
         self.assertEqual([("direct-answer", 1)], sorted(complete))
         self.assertEqual([("casual-message", 1)], sorted(incomplete))
@@ -118,24 +118,8 @@ class ParseJudgeScoresTest(unittest.TestCase):
 
 
 class GraderRubricTest(unittest.TestCase):
-    def test_only_the_marked_grader_section_is_extracted(self):
-        rubric = (
-            "# Response quality rubric\n"
-            "<!-- judge:begin -->\n"
-            "Score each dimension 1-5.\n"
-            "<!-- judge:end -->\n"
-            "Release the candidate only when it beats baseline.\n"
-        )
-
-        self.assertEqual("Score each dimension 1-5.", judge.grader_rubric(rubric))
-
-    def test_rubric_without_markers_is_used_whole(self):
-        self.assertEqual("everything", judge.grader_rubric("everything\n"))
-
     def test_shipped_rubric_grader_section_never_names_a_condition(self):
-        shipped = (ROOT / "evals" / "rubric.md").read_text(encoding="utf-8")
-
-        section = judge.grader_rubric(shipped).lower()
+        section = judge.grader_rubric().lower()
 
         self.assertNotIn("baseline", section)
         self.assertNotIn("candidate", section)
@@ -143,12 +127,7 @@ class GraderRubricTest(unittest.TestCase):
 
 
 class PromptTest(unittest.TestCase):
-    CASE = {
-        "id": "direct-answer",
-        "prompt": "What is 17 multiplied by 6?",
-        "criteria": ["States 102."],
-        "risk": "low",
-    }
+    CASE = {"id": 1, "task": "What is 17 multiplied by 6?", "expected_output": "States 102."}
 
     def test_prompt_carries_responses_under_labels_and_never_names_conditions(self):
         responses = {"baseline": "Great question! The answer is 102.", "candidate": "102"}
@@ -158,27 +137,10 @@ class PromptTest(unittest.TestCase):
 
         self.assertIn("Great question! The answer is 102.", prompt)
         self.assertIn("SCORE 1-5 PER DIMENSION", prompt)
+        self.assertIn("What is 17 multiplied by 6?", prompt)
         self.assertIn("States 102.", prompt)
         self.assertNotIn("baseline", prompt.lower())
         self.assertNotIn("candidate", prompt.lower())
-
-
-class NeutralWorkingDirectoryTest(unittest.TestCase):
-    def test_runner_cwd_is_fresh_and_outside_the_repository(self):
-        # An agent CLI adopts its working directory as project context. Run it
-        # in the repo and it starts inspecting the eval harness instead of
-        # answering the prompt, which contaminates the responses being graded.
-        with run_evals._neutral_cwd() as first:
-            cwd = Path(first).resolve()
-            self.assertNotEqual(judge.ROOT.resolve(), cwd)
-            self.assertFalse(str(cwd).startswith(str(judge.ROOT.resolve())))
-            self.assertEqual([], list(cwd.iterdir()))
-            (cwd / "state-from-prior-run").write_text("not reusable")
-
-        with run_evals._neutral_cwd() as second:
-            next_cwd = Path(second).resolve()
-            self.assertNotEqual(cwd, next_cwd)
-            self.assertEqual([], list(next_cwd.iterdir()))
 
 
 class EndToEndTest(unittest.TestCase):
@@ -201,14 +163,14 @@ class EndToEndTest(unittest.TestCase):
                     json.dumps(row) + "\n"
                     for row in (
                         {
-                            "case_id": "1",
+                            "case_id": 1,
                             "trial": 1,
                             "condition": "baseline",
                             "runner": "claude",
                             "response": "Great question! The answer is 102.",
                         },
                         {
-                            "case_id": "1",
+                            "case_id": 1,
                             "trial": 1,
                             "condition": "candidate",
                             "runner": "claude",
@@ -245,8 +207,6 @@ class EndToEndTest(unittest.TestCase):
             exit_code = judge.main(
                 [
                     "--responses", str(responses),
-                    "--cases", str(ROOT / "evals" / "evals.json"),
-                    "--rubric", str(ROOT / "evals" / "rubric.md"),
                     "--runner-config", str(runner_config),
                     "--runner", "stub",
                     "--output", str(output),
@@ -285,7 +245,7 @@ class EndToEndTest(unittest.TestCase):
                         }
                     )
                     + "\n"
-                    for case_id in ("1", "2")
+                    for case_id in (1, 2)
                     for condition in ("baseline", "candidate")
                 )
             )
@@ -313,8 +273,6 @@ class EndToEndTest(unittest.TestCase):
             exit_code = judge.main(
                 [
                     "--responses", str(responses),
-                    "--cases", str(ROOT / "evals" / "evals.json"),
-                    "--rubric", str(ROOT / "evals" / "rubric.md"),
                     "--runner-config", str(runner_config),
                     "--runner", "stub",
                     "--retries", "0",
@@ -323,7 +281,7 @@ class EndToEndTest(unittest.TestCase):
             )
 
             rows = run_evals.read_jsonl(output)
-            self.assertEqual({"1"}, {row["case_id"] for row in rows})
+            self.assertEqual({1}, {row["case_id"] for row in rows})
             self.assertEqual(2, len(rows))
             self.assertNotEqual(0, exit_code, "skipped groups must not report success")
 
@@ -334,7 +292,7 @@ class EndToEndTest(unittest.TestCase):
             responses.write_text(
                 json.dumps(
                     {
-                        "case_id": "1",
+                        "case_id": 1,
                         "trial": 1,
                         "condition": "baseline",
                         "runner": "stub",
@@ -383,7 +341,7 @@ class EndToEndTest(unittest.TestCase):
                         }
                     )
                     + "\n"
-                    for case_id in ("1", "2")
+                    for case_id in (1, 2)
                     for condition in ("baseline", "candidate")
                 )
             )
@@ -419,7 +377,7 @@ class EndToEndTest(unittest.TestCase):
             )
 
             rows = run_evals.read_jsonl(output)
-            self.assertEqual({"2"}, {row["case_id"] for row in rows})
+            self.assertEqual({2}, {row["case_id"] for row in rows})
             self.assertEqual(2, len(rows))
             self.assertNotEqual(0, exit_code, "skipped groups must not report success")
 

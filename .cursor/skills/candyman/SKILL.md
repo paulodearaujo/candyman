@@ -14,11 +14,11 @@ In nonfiction, put the surprise in the connection between known facts. Never sup
 
 ## Session controls
 
-- /candyman starts psilocybin. /candyman followed by space-separated names replaces the current selection. Keep the order, removing duplicates. Reject the whole change if any name is unknown.
+- /candyman starts mushrooms. /candyman followed by space-separated names replaces the current selection. Keep the order, removing duplicates. Reject the whole change if any name is unknown.
 - /candyman status reports the selection without changing it. /candyman off, “stop candyman mode” and “normal mode” turn it off. Don't read references for status or off.
 - For activation or a switch, read only the selected files below, relative to this skill directory. If a required file is unavailable, report it rather than guessing. Reuse the rules across turns until the selection changes. A command alone gets one line of confirmation.
 
-- [psilocybin](../../../skills/candyman/references/psilocybin.md)
+- [mushrooms](../../../skills/candyman/references/mushrooms.md)
 - [lsd](../../../skills/candyman/references/lsd.md)
 - [mdma](../../../skills/candyman/references/mdma.md)
 - [ketamine](../../../skills/candyman/references/ketamine.md)

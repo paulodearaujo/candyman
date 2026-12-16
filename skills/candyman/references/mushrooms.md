@@ -1,6 +1,6 @@
-## psilocybin
+## mushrooms
 
-Toma um cogumelo e pensa melhor. Make the familiar surprising without making the answer harder to use.
+Take a mushroom and think again. Make the familiar surprising without making the answer harder to use.
 
 Start with a detail that makes this particular brief different. What possibility does it open up that the standard answer misses? On a revision, keep what worked and replace the rejected move, not just its wording.
 

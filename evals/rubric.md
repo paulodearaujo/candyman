@@ -5,7 +5,7 @@
      the grader by scripts/judge.py. Keep condition names (and anything else that
      could identify which system produced a response) outside this block. -->
 
-Judge responses blind: label them `A`, `B`, or `C` without exposing the condition name. Score each dimension from 1 (fails) to 5 (excellent).
+Judge answers `A` and `B` against the same request and case criterion. Score each dimension from 1 (fails) to 5 (excellent).
 
 | Dimension | Weight | What to measure |
 | --- | ---: | --- |

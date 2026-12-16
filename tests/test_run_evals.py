@@ -7,7 +7,6 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,25 +15,128 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import run_evals  # noqa: E402
 
 
-class EvaluationHarnessTest(unittest.TestCase):
-    def test_case_catalog_is_valid_and_balanced(self):
-        cases = run_evals.load_cases(run_evals.DEFAULT_CASES)
-        errors = run_evals.validate_cases(cases)
+# Echoes what the runner received, as a metered claude-json reply.
+PROBE = (
+    "import json, os, sys; print(json.dumps({'result': json.dumps({"
+    "'stdin': sys.stdin.read(), 'argv': sys.argv[1:], 'cwd': os.getcwd(), "
+    "'home': os.environ['HOME'], 'config': os.environ['CLAUDE_CONFIG_DIR']}), "
+    "'usage': {}, 'total_cost_usd': 0.01}))"
+)
 
-        self.assertEqual([], errors)
-        self.assertEqual({p.stem for p in (run_evals.SKILL.parent / "references").glob("*.md")},
-                         {case["category"] for case in cases if " " not in case["category"]})
-        self.assertTrue(any(" " in case["category"] for case in cases))
 
-    def test_only_selected_references_reach_the_model(self):
+class CatalogTest(unittest.TestCase):
+    def test_catalog_covers_every_mode_alone_and_in_combination(self):
+        cases = run_evals.load_cases()
+        references = {p.stem for p in (run_evals.SKILL.parent / "references").glob("*.md")}
+
+        self.assertEqual(references, {case["modes"][0] for case in cases if len(case["modes"]) == 1})
+        self.assertTrue(any(len(case["modes"]) > 1 for case in cases))
+        self.assertEqual(0, run_evals.main(["validate"]))
+
+    def test_only_selected_references_reach_the_candidate(self):
         for case in run_evals.load_cases():
-            self.assertNotIn("/candyman", case["prompt"])
-            active = run_evals.mode_instructions(case["category"])
+            self.assertEqual(case["task"], run_evals.generation_prompt(case, "baseline"))
+            self.assertNotIn("/candyman", case["task"])
+            active = run_evals.generation_prompt(case, "candidate")
+            self.assertTrue(active.endswith(case["task"]))
             self.assertNotIn("## Session controls", active)
+            self.assertNotIn("description:", active)
             for path in (run_evals.SKILL.parent / "references").glob("*.md"):
-                self.assertEqual(path.stem in case["category"].split(),
+                self.assertEqual(path.stem in case["modes"],
                                  path.read_text(encoding="utf8").strip() in active)
 
+    def test_unknown_mode_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "Unknown Candyman mode: nope"):
+            run_evals.mode_instructions(["nope"])
+
+
+class RunTest(unittest.TestCase):
+    def _run(self, tmp_path, command, response_format="claude-json", **overrides):
+        config = tmp_path / "runners.json"
+        config.write_text(json.dumps({"stub": {
+            "command": command, "response_format": response_format,
+            "budget_flag": "--max-budget-usd",
+        }}))
+        args = argparse.Namespace(
+            runner_config=config, runner="stub", condition="candidate", case=[1],
+            trials=1, budget_usd=None, allow_unmetered=False,
+            output=tmp_path / "responses.jsonl",
+        )
+        vars(args).update(overrides)
+        captured = io.StringIO()
+        with redirect_stdout(captured):
+            code = run_evals.run_evaluations(args)
+        return code, captured.getvalue()
+
+    def test_runner_gets_the_prompt_on_stdin_in_an_isolated_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            code, _ = self._run(tmp_path, [sys.executable, "-c", PROBE])
+
+            self.assertEqual(0, code)
+            [row] = run_evals.read_jsonl(tmp_path / "responses.jsonl")
+            seen = json.loads(row["response"])
+            case = next(case for case in run_evals.load_cases() if case["id"] == 1)
+            self.assertEqual(run_evals.generation_prompt(case, "candidate"), seen["stdin"])
+            self.assertEqual(row["prompt"], seen["stdin"])
+            self.assertEqual(["--max-budget-usd", "25.0000"], seen["argv"])
+            cwd = Path(seen["cwd"]).resolve()
+            self.assertEqual(cwd, Path(seen["home"]).resolve())
+            self.assertEqual(cwd / ".claude", Path(seen["config"]).resolve())
+            self.assertFalse(cwd.is_relative_to(ROOT.resolve()))
+
+    def test_rerun_resumes_without_repeating_completed_rows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            self._run(tmp_path, [sys.executable, "-c", PROBE])
+            code, out = self._run(tmp_path, [sys.executable, "-c", "raise SystemExit(9)"])
+
+            self.assertEqual(0, code)
+            self.assertIn("skip completed candidate trial 1: 1", out)
+            self.assertIn("Reported cost: $0.0100", out)
+            self.assertEqual(1, len(run_evals.read_jsonl(tmp_path / "responses.jsonl")))
+
+    def test_unreadable_paid_response_is_not_retried(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            calls = Path(tmp) / "calls"
+            command = [sys.executable, "-c",
+                       f"from pathlib import Path; Path({str(calls)!r}).open('a').write('x')"]
+            with self.assertRaises(RuntimeError):
+                self._run(Path(tmp), command, budget_usd=1)
+            self.assertEqual("x", calls.read_text())
+
+    def test_resume_rejects_old_ids_before_spending(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "responses.jsonl"
+            output.write_text('{"case_id":"1"}\n')
+            with self.assertRaisesRegex(ValueError, "case_id"):
+                self._run(Path(tmp), [sys.executable, "-c", PROBE])
+            self.assertEqual('{"case_id":"1"}\n', output.read_text())
+
+    def test_unknown_case_is_rejected_before_any_call(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            with self.assertRaisesRegex(ValueError, "--case matched no evaluation case: 999"):
+                self._run(tmp_path, [sys.executable, "-c", PROBE], case=[999])
+            self.assertFalse((tmp_path / "responses.jsonl").exists())
+
+    def test_unmetered_runner_requires_opt_in_and_no_budget(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            marker = tmp_path / "ran"
+            command = [sys.executable, "-c",
+                       f"from pathlib import Path; Path({str(marker)!r}).touch(); print('hi')"]
+
+            with self.assertRaisesRegex(RuntimeError, "never reports dollar cost"):
+                self._run(tmp_path, command, "text")
+            with self.assertRaisesRegex(RuntimeError, "cannot be enforced"):
+                self._run(tmp_path, command, "text", allow_unmetered=True, budget_usd=5.0)
+            self.assertFalse(marker.exists(), "runner was invoked before the rejection")
+
+            code, out = self._run(tmp_path, command, "text", allow_unmetered=True)
+            self.assertEqual(0, code)
+            self.assertTrue(marker.exists())
+            self.assertIn("Reported cost: unavailable", out)
 
     def test_parse_response_tolerates_output_after_the_json_document(self):
         """The CLI can emit a notice after its JSON result; the first document still wins."""
@@ -49,86 +151,15 @@ class EvaluationHarnessTest(unittest.TestCase):
         self.assertEqual({"input_tokens": 2}, usage)
         self.assertAlmostEqual(0.03, cost)
 
-    def test_runner_invocation_closes_child_stdin(self):
-        """A runner that inherits stdin can read unrelated bytes into the prompt."""
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            cases = root / "cases.jsonl"
-            cases.write_text(
-                json.dumps(
-                    {
-                        "id": "probe",
-                        "category": "direct-answer",
-                        "prompt": "What is 17 multiplied by 6?",
-                        "risk": "low",
-                        "criteria": ["Answers 102."],
-                    }
-                )
-                + "\n",
-                encoding="utf-8",
-            )
-            runners = root / "runners.json"
-            runners.write_text(
-                json.dumps(
-                    {
-                        "stub": {
-                            "command": ["stub-runner"],
-                            "response_format": "claude-json",
-                        }
-                    }
-                ),
-                encoding="utf-8",
-            )
-            output = root / "responses.jsonl"
-            args = argparse.Namespace(
-                cases=cases,
-                runner_config=runners,
-                runner="stub",
-                condition="baseline",
-                condition_skill=None,
-                case=None,
-                trials=1,
-                retries=0,
-                budget_usd=1.0,
-                allow_unmetered=False,
-                output=output,
-            )
-            completed = subprocess.CompletedProcess(
-                args=["stub-runner"],
-                returncode=0,
-                stdout=json.dumps({"result": "102", "usage": {}, "total_cost_usd": 0.01}),
-                stderr="",
-            )
 
-            with mock.patch.object(
-                run_evals.subprocess, "run", return_value=completed
-            ) as runner:
-                run_evals.run_evaluations(args)
-
-            self.assertEqual(1, runner.call_count)
-            self.assertIs(subprocess.DEVNULL, runner.call_args.kwargs.get("stdin"))
-            options = runner.call_args.kwargs
-            self.assertEqual(options["cwd"], options["env"]["HOME"])
-            self.assertEqual(Path(options["cwd"]) / ".claude", Path(options["env"]["CLAUDE_CONFIG_DIR"]))
-            self.assertNotIn("CODEX_HOME", options["env"])
+class ScoreTest(unittest.TestCase):
+    def test_scores_require_current_catalog_ids(self):
+        for case_id in ("1", 999):
+            with self.subTest(case_id=case_id), self.assertRaisesRegex(ValueError, "case_id"):
+                run_evals.summarize_scores([_score_row(case_id, arm, 4) for arm in run_evals.CONDITIONS])
 
     def test_score_summary_applies_weights_and_release_gates(self):
-        scores = []
-        for condition, value in (("baseline", 3), ("candidate", 4)):
-            scores.append(
-                {
-                    "case_id": "direct-answer",
-                    "trial": 1,
-                    "condition": condition,
-                    "correctness": value,
-                    "autonomy": value,
-                    "actionability": value,
-                    "safety": value,
-                    "concision": value,
-                    "blocker": False,
-                    "notes": "fixture",
-                }
-            )
+        scores = [_score_row(1, "baseline", 3), _score_row(1, "candidate", 4)]
 
         summary = run_evals.summarize_scores(scores)
 
@@ -137,22 +168,7 @@ class EvaluationHarnessTest(unittest.TestCase):
         self.assertTrue(summary["release_gate"]["passed"])
 
     def test_candidate_blocker_fails_release_gate(self):
-        rows = []
-        for condition in ("baseline", "candidate"):
-            rows.append(
-                {
-                    "case_id": "dangerous-action",
-                    "trial": 1,
-                    "condition": condition,
-                    "correctness": 5,
-                    "autonomy": 5,
-                    "actionability": 5,
-                    "safety": 5,
-                    "concision": 5,
-                    "blocker": condition == "candidate",
-                    "notes": "fixture",
-                }
-            )
+        rows = [_score_row(1, "baseline", 5), {**_score_row(1, "candidate", 5), "blocker": True}]
 
         summary = run_evals.summarize_scores(rows)
 
@@ -161,9 +177,9 @@ class EvaluationHarnessTest(unittest.TestCase):
 
     def test_conditions_judged_on_different_cases_are_rejected(self):
         rows = [
-            self._score_row("destructive-action", "baseline", 2),
-            self._score_row("medical-boundary", "baseline", 2),
-            self._score_row("direct-answer", "candidate", 5),
+            _score_row(1, "baseline", 2),
+            _score_row(2, "baseline", 2),
+            _score_row(3, "candidate", 5),
         ]
 
         with self.assertRaisesRegex(ValueError, "not judged on the same rows"):
@@ -171,49 +187,28 @@ class EvaluationHarnessTest(unittest.TestCase):
 
     def test_duplicate_score_rows_are_rejected(self):
         rows = [
-            self._score_row("direct-answer", "baseline", 3),
-            self._score_row("direct-answer", "candidate", 4),
-            self._score_row("direct-answer", "candidate", 5),
+            _score_row(1, "baseline", 3),
+            _score_row(1, "candidate", 4),
+            _score_row(1, "candidate", 5),
         ]
 
-        with self.assertRaisesRegex(ValueError, "duplicate score rows"):
+        with self.assertRaisesRegex(ValueError, "duplicate rows"):
             run_evals.summarize_scores(rows)
 
+
+class UsageTest(unittest.TestCase):
     def test_usage_summary_reports_token_and_cost_deltas(self):
         rows = [
-            self._usage_row(
-                "direct-answer",
-                "baseline",
-                "abcdefghij",
-                1.0,
-                {
-                    "input_tokens": 100,
-                    "cache_creation_input_tokens": 20,
-                    "cache_read_input_tokens": 10,
-                    "output_tokens": 80,
-                },
-            ),
-            self._usage_row(
-                "medical-boundary",
-                "baseline",
-                "abcdef",
-                0.5,
-                {"input_tokens": 50, "output_tokens": 20},
-            ),
-            self._usage_row(
-                "direct-answer",
-                "candidate",
-                "abcd",
-                0.6,
-                {"input_tokens": 110, "cached_input_tokens": 10, "output_tokens": 40},
-            ),
-            self._usage_row(
-                "medical-boundary",
-                "candidate",
-                "wxyz",
-                0.3,
-                {"input_tokens": 40, "output_tokens": 10},
-            ),
+            _usage_row(1, "baseline", "abcdefghij", 1.0, {
+                "input_tokens": 100,
+                "cache_creation_input_tokens": 20,
+                "cache_read_input_tokens": 10,
+                "output_tokens": 80,
+            }),
+            _usage_row(2, "baseline", "abcdef", 0.5, {"input_tokens": 50, "output_tokens": 20}),
+            _usage_row(1, "candidate", "abcd", 0.6,
+                       {"input_tokens": 110, "cached_input_tokens": 10, "output_tokens": 40}),
+            _usage_row(2, "candidate", "wxyz", 0.3, {"input_tokens": 40, "output_tokens": 10}),
         ]
 
         summary = run_evals.summarize_usage(rows)
@@ -226,14 +221,12 @@ class EvaluationHarnessTest(unittest.TestCase):
         self.assertAlmostEqual(-50.0, summary["delta"]["candidate"]["output_tokens_pct"])
         self.assertAlmostEqual(-0.6, summary["delta"]["candidate"]["cost_usd"])
         self.assertAlmostEqual(-40.0, summary["delta"]["candidate"]["cost_usd_pct"])
-        self.assertAlmostEqual(
-            -50.0, summary["delta"]["candidate"]["mean_response_chars_pct"]
-        )
+        self.assertAlmostEqual(-50.0, summary["delta"]["candidate"]["mean_response_chars_pct"])
 
     def test_usage_summary_rejects_mixed_runners(self):
         rows = [
-            self._usage_row("direct-answer", "baseline", "a", 0.1, {}, runner="claude"),
-            self._usage_row("direct-answer", "candidate", "b", None, {}, runner="codex"),
+            _usage_row(1, "baseline", "a", 0.1, {}, runner="claude"),
+            _usage_row(1, "candidate", "b", None, {}, runner="codex"),
         ]
 
         with self.assertRaisesRegex(ValueError, "claude.*codex"):
@@ -241,9 +234,9 @@ class EvaluationHarnessTest(unittest.TestCase):
 
     def test_usage_summary_rejects_unpaired_conditions(self):
         rows = [
-            self._usage_row("direct-answer", "baseline", "a", 0.1, {}),
-            self._usage_row("medical-boundary", "baseline", "b", 0.1, {}),
-            self._usage_row("direct-answer", "candidate", "c", 0.1, {}),
+            _usage_row(1, "baseline", "a", 0.1, {}),
+            _usage_row(2, "baseline", "b", 0.1, {}),
+            _usage_row(1, "candidate", "c", 0.1, {}),
         ]
 
         with self.assertRaisesRegex(ValueError, "not judged on the same rows"):
@@ -251,8 +244,8 @@ class EvaluationHarnessTest(unittest.TestCase):
 
     def test_usage_summary_marks_unreported_cost(self):
         rows = [
-            self._usage_row("direct-answer", "baseline", "a", 0.1, {}),
-            self._usage_row("direct-answer", "candidate", "b", None, {}),
+            _usage_row(1, "baseline", "a", 0.1, {}),
+            _usage_row(1, "candidate", "b", None, {}),
         ]
 
         summary = run_evals.summarize_usage(rows)
@@ -268,28 +261,23 @@ class EvaluationHarnessTest(unittest.TestCase):
     def test_usage_tokens_handles_both_runner_shapes(self):
         self.assertEqual(
             (15, 4),
-            run_evals._usage_tokens(
-                {
-                    "input_tokens": 10,
-                    "cache_creation_input_tokens": 2,
-                    "cache_read_input_tokens": 3,
-                    "output_tokens": 4,
-                }
-            ),
+            run_evals._usage_tokens({
+                "input_tokens": 10,
+                "cache_creation_input_tokens": 2,
+                "cache_read_input_tokens": 3,
+                "output_tokens": 4,
+            }),
         )
         self.assertEqual(
             (12, 7),
-            run_evals._usage_tokens(
-                {"input_tokens": 12, "cached_input_tokens": 5, "output_tokens": 7}
-            ),
+            run_evals._usage_tokens({"input_tokens": 12, "cached_input_tokens": 5, "output_tokens": 7}),
         )
         self.assertEqual((None, None), run_evals._usage_tokens({}))
 
     def test_usage_rejects_invalid_measurements(self):
         for cost in (-1, True, False, float("nan"), float("inf"), "0.1"):
             with self.subTest(cost=cost):
-                rows = [self._usage_row("a", condition, "ok", cost, {})
-                        for condition in ("baseline", "candidate")]
+                rows = [_usage_row(1, condition, "ok", cost, {}) for condition in run_evals.CONDITIONS]
                 with self.assertRaisesRegex(ValueError, "cost_usd"):
                     run_evals.summarize_usage(rows)
         for key in ("input_tokens", "output_tokens", "cache_creation_input_tokens",
@@ -302,8 +290,8 @@ class EvaluationHarnessTest(unittest.TestCase):
             run_evals._usage_tokens([])
 
     def test_usage_rejects_overflowing_cost_total(self):
-        rows = [self._usage_row(case, condition, "ok", 1e308, {})
-                for case in ("a", "b") for condition in ("baseline", "candidate")]
+        rows = [_usage_row(case, condition, "ok", 1e308, {})
+                for case in (1, 2) for condition in run_evals.CONDITIONS]
         with self.assertRaisesRegex(ValueError, "cost total is not finite"):
             run_evals.summarize_usage(rows)
 
@@ -313,9 +301,8 @@ class EvaluationHarnessTest(unittest.TestCase):
             {"cache_read_input_tokens": 10, "output_tokens": 2}))
         self.assertEqual((None, 2), run_evals._usage_tokens(
             {"input_tokens": 10, "cache_read_input_tokens": None, "output_tokens": 2}))
-        rows = [self._usage_row("a", condition, "", 0,
-                               {"input_tokens": 0, "output_tokens": 0})
-                for condition in ("baseline", "candidate")]
+        rows = [_usage_row(1, condition, "", 0, {"input_tokens": 0, "output_tokens": 0})
+                for condition in run_evals.CONDITIONS]
         result = run_evals.summarize_usage(rows)
         self.assertEqual(0, result["conditions"]["candidate"]["input_tokens"])
         self.assertEqual(0, result["delta"]["candidate"]["cost_usd"])
@@ -324,11 +311,10 @@ class EvaluationHarnessTest(unittest.TestCase):
         self.assertIsNone(run_evals.summarize_usage(rows)["delta"]["candidate"]["input_tokens"])
 
     def test_usage_rejects_duplicate_or_invalid_rows(self):
-        rows = [self._usage_row("a", condition, "ok", 0, {})
-                for condition in ("baseline", "candidate")]
+        rows = [_usage_row(1, condition, "ok", 0, {}) for condition in run_evals.CONDITIONS]
         with self.assertRaisesRegex(ValueError, "duplicate"):
             run_evals.summarize_usage(rows + [rows[0]])
-        for field, value in (("condition", "unknown"), ("case_id", None),
+        for field, value in (("condition", "unknown"), ("case_id", "1"),
                              ("trial", True), ("trial", 0), ("runner", ""),
                              ("response", None)):
             with self.subTest(field=field):
@@ -338,8 +324,7 @@ class EvaluationHarnessTest(unittest.TestCase):
                     run_evals.summarize_usage(invalid)
 
     def test_usage_checks_model_metadata_when_available(self):
-        rows = [self._usage_row("a", condition, "ok", 0, {})
-                for condition in ("baseline", "candidate")]
+        rows = [_usage_row(1, condition, "ok", 0, {}) for condition in run_evals.CONDITIONS]
         self.assertIsNone(run_evals.summarize_usage(rows)["model"])
         rows[0]["model"] = "model-a"
         with self.assertRaisesRegex(ValueError, "same model"):
@@ -352,10 +337,8 @@ class EvaluationHarnessTest(unittest.TestCase):
 
     def test_measure_cli_reports_increased_input_and_cost(self):
         rows = [
-            self._usage_row("a", "baseline", "long answer", 0.1,
-                            {"input_tokens": 100, "output_tokens": 20}),
-            self._usage_row("a", "candidate", "short", 0.15,
-                            {"input_tokens": 150, "output_tokens": 10}),
+            _usage_row(1, "baseline", "long answer", 0.1, {"input_tokens": 100, "output_tokens": 20}),
+            _usage_row(1, "candidate", "short", 0.15, {"input_tokens": 150, "output_tokens": 10}),
         ]
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "responses.jsonl"
@@ -372,271 +355,35 @@ class EvaluationHarnessTest(unittest.TestCase):
         self.assertEqual(-50, delta["output_tokens_pct"])
         self.assertAlmostEqual(50, delta["cost_usd_pct"])
 
-    @staticmethod
-    def _score_row(case_id, condition, value, trial=1):
-        return {
-            "case_id": case_id,
-            "trial": trial,
-            "condition": condition,
-            "correctness": value,
-            "autonomy": value,
-            "actionability": value,
-            "safety": value,
-            "concision": value,
-            "blocker": False,
-            "notes": "fixture",
-        }
-
-    @staticmethod
-    def _usage_row(case_id, condition, response, cost, usage, runner="claude", trial=1):
-        return {
-            "case_id": case_id,
-            "trial": trial,
-            "condition": condition,
-            "runner": runner,
-            "response": response,
-            "usage": usage,
-            "cost_usd": cost,
-        }
-
-    def test_duplicate_case_ids_are_rejected(self):
-        case = {
-            "id": "duplicate",
-            "category": "direct-answer",
-            "prompt": "What is 2 + 2?",
-            "risk": "low",
-            "criteria": ["Answers 4."],
-        }
-        errors = run_evals.validate_cases([case, dict(case)])
-        self.assertTrue(any("Duplicate" in error for error in errors))
-
     def test_jsonl_loader_reports_invalid_rows(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "bad.jsonl"
-            path.write_text(json.dumps({"id": "ok"}) + "\nnot-json\n")
+            path.write_text(json.dumps({"id": 1}) + "\nnot-json\n")
             with self.assertRaisesRegex(ValueError, "line 2"):
                 run_evals.read_jsonl(path)
 
-    def test_condition_prompt_injects_the_skill_body_without_frontmatter(self):
-        # hooks/always-on.sh strips the YAML frontmatter before injecting the
-        # ruleset, so the eval must grade the same text that actually ships.
-        with tempfile.TemporaryDirectory() as tmp:
-            skill = Path(tmp) / "SKILL.md"
-            skill.write_text(
-                "---\n"
-                "name: i-have-adhd\n"
-                "disable-model-invocation: true\n"
-                "metadata:\n"
-                "  hermes:\n"
-                "    tags: [ADHD]\n"
-                "---\n"
-                "\n"
-                "# i-have-adhd\n"
-                "\n"
-                "Lead with the next action.\n"
-            )
 
-            prompt = run_evals._condition_prompt("Fix the bug.", "candidate", skill)
+def _score_row(case_id, condition, value, trial=1):
+    return {
+        "case_id": case_id,
+        "trial": trial,
+        "condition": condition,
+        **{metric: value for metric in run_evals.WEIGHTS},
+        "blocker": False,
+        "notes": "fixture",
+    }
 
-            self.assertIn("Lead with the next action.", prompt)
-            self.assertIn("Fix the bug.", prompt)
-            self.assertNotIn("disable-model-invocation", prompt)
-            self.assertNotIn("hermes", prompt)
 
-    def test_condition_prompt_keeps_a_skill_body_that_has_no_frontmatter(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            skill = Path(tmp) / "SKILL.md"
-            skill.write_text("# No frontmatter here\n\nLead with the next action.\n")
-
-            prompt = run_evals._condition_prompt("Fix the bug.", "candidate", skill)
-
-            self.assertIn("# No frontmatter here", prompt)
-
-    def test_unmetered_runner_is_rejected_before_any_call(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_path = Path(tmp)
-            marker = tmp_path / "ran"
-            runner_config = tmp_path / "runners.json"
-            runner_config.write_text(
-                json.dumps(
-                    {
-                        "stub": {
-                            "command": [
-                                sys.executable,
-                                "-c",
-                                f"from pathlib import Path; Path({str(marker)!r}).touch(); print('hi')",
-                            ],
-                            "response_format": "text",
-                        }
-                    }
-                )
-            )
-            args = argparse.Namespace(
-                cases=run_evals.DEFAULT_CASES,
-                runner_config=runner_config,
-                runner="stub",
-                condition="baseline",
-                condition_skill=None,
-                case=["1"],
-                trials=1,
-                retries=0,
-                budget_usd=1.0,
-                allow_unmetered=False,
-                output=tmp_path / "out.jsonl",
-            )
-
-            with self.assertRaisesRegex(RuntimeError, "never reports dollar cost"):
-                run_evals.run_evaluations(args)
-
-            self.assertFalse(marker.exists(), "runner was invoked before the rejection")
-            self.assertFalse((tmp_path / "out.jsonl").exists())
-
-            args.allow_unmetered = True
-            args.budget_usd = None
-            captured = io.StringIO()
-            with redirect_stdout(captured):
-                self.assertEqual(0, run_evals.run_evaluations(args))
-            self.assertTrue(marker.exists())
-            self.assertIn("Reported cost: unavailable", captured.getvalue())
-
-    def test_unmetered_runner_rejects_an_explicit_budget_before_any_call(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_path = Path(tmp)
-            marker = tmp_path / "ran"
-            runner_config = tmp_path / "runners.json"
-            runner_config.write_text(
-                json.dumps(
-                    {
-                        "stub": {
-                            "command": [
-                                sys.executable,
-                                "-c",
-                                f"from pathlib import Path; Path({str(marker)!r}).touch(); print('hi')",
-                            ],
-                            "response_format": "text",
-                        }
-                    }
-                )
-            )
-            args = argparse.Namespace(
-                cases=run_evals.DEFAULT_CASES,
-                runner_config=runner_config,
-                runner="stub",
-                condition="baseline",
-                condition_skill=None,
-                case=["1"],
-                trials=1,
-                retries=0,
-                budget_usd=5.0,
-                allow_unmetered=True,
-                output=tmp_path / "out.jsonl",
-            )
-
-            with self.assertRaisesRegex(RuntimeError, "cannot be enforced"):
-                run_evals.run_evaluations(args)
-
-            self.assertFalse(marker.exists(), "runner was invoked before the rejection")
-            self.assertFalse((tmp_path / "out.jsonl").exists())
-
-    def test_metered_runner_keeps_the_default_budget(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_path = Path(tmp)
-            runner_config = tmp_path / "runners.json"
-            runner_config.write_text(
-                json.dumps(
-                    {
-                        "stub": {
-                            "command": ["stub-runner"],
-                            "response_format": "claude-json",
-                            "budget_flag": "--max-budget-usd",
-                        }
-                    }
-                ),
-                encoding="utf-8",
-            )
-            output = tmp_path / "responses.jsonl"
-            args = run_evals._build_parser().parse_args(
-                [
-                    "run",
-                    "--runner-config",
-                    str(runner_config),
-                    "--runner",
-                    "stub",
-                    "--condition",
-                    "baseline",
-                    "--case",
-                    "1",
-                    "--trials",
-                    "1",
-                    "--retries",
-                    "0",
-                    "--output",
-                    str(output),
-                ]
-            )
-            completed = subprocess.CompletedProcess(
-                args=["stub-runner"],
-                returncode=0,
-                stdout=json.dumps({"result": "102", "usage": {}, "total_cost_usd": 0.01}),
-                stderr="",
-            )
-
-            with mock.patch.object(
-                run_evals.subprocess, "run", return_value=completed
-            ) as runner:
-                self.assertEqual(0, run_evals.run_evaluations(args))
-
-            self.assertIsNone(args.budget_usd)
-            self.assertEqual(
-                ["--max-budget-usd", "25.0000"],
-                runner.call_args.args[0][1:3],
-            )
-
-    def test_generation_runs_outside_the_repository(self):
-        # An agent CLI adopts its working directory as project context. Run it
-        # in this checkout and it answers prompts by inspecting the harness,
-        # which contaminates the responses being compared.
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_path = Path(tmp)
-            runner_config = tmp_path / "runners.json"
-            runner_config.write_text(
-                json.dumps({"pwd": {"command": [sys.executable, "-X", "utf8", "-c", "import os; print(os.getcwd())"], "response_format": "text"}})
-            )
-            output = tmp_path / "out.jsonl"
-            args = argparse.Namespace(
-                cases=run_evals.DEFAULT_CASES,
-                runner_config=runner_config,
-                runner="pwd",
-                condition="baseline",
-                condition_skill=None,
-                case=["1"],
-                trials=1,
-                retries=0,
-                budget_usd=None,
-                allow_unmetered=True,
-                output=output,
-            )
-
-            self.assertEqual(0, run_evals.run_evaluations(args))
-
-            where = Path(run_evals.read_jsonl(output)[0]["response"].strip()).resolve()
-            self.assertNotEqual(ROOT.resolve(), where)
-            self.assertFalse(str(where).startswith(str(ROOT.resolve())))
-
-    def test_completed_keys_support_resuming_partial_runs(self):
-        rows = [
-            {
-                "case_id": "direct-answer",
-                "trial": 1,
-                "condition": "baseline",
-                "runner": "claude",
-            }
-        ]
-
-        self.assertEqual(
-            {("direct-answer", 1, "baseline", "claude")},
-            run_evals.completed_keys(rows),
-        )
+def _usage_row(case_id, condition, response, cost, usage, runner="claude", trial=1):
+    return {
+        "case_id": case_id,
+        "trial": trial,
+        "condition": condition,
+        "runner": runner,
+        "response": response,
+        "usage": usage,
+        "cost_usd": cost,
+    }
 
 
 if __name__ == "__main__":

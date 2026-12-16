@@ -6,7 +6,7 @@
 
 > My essays stay online when I change my mind. Give me one homepage line under ten words.
 
-| Without Candyman | With `/candyman psilocybin` |
+| Without Candyman | With Candyman (pilot) |
 | --- | --- |
 | Change your mind. Your essays stay online. | **I change my mind. The essays stay.** |
 
@@ -24,7 +24,7 @@ Start a new session. Send `/candyman`, then your task. For the full plugin, [cho
 
 | When you want to… | Order | What it does |
 | --- | --- | --- |
-| Escape a generic answer | [psilocybin](skills/candyman/references/psilocybin.md) | Starts with the detail that makes this request different. |
+| Escape a generic answer | [mushrooms](skills/candyman/references/mushrooms.md) | Starts with the detail that makes this request different. |
 | Steal a good idea from another field | [lsd](skills/candyman/references/lsd.md) | Borrows a working mechanism, not just a metaphor. |
 | Say the hard thing | [mdma](skills/candyman/references/mdma.md) | Keeps the point clear and gives the other person room to disagree. |
 | Decide whether to scrap a year of work | [ketamine](skills/candyman/references/ketamine.md) | Compares what happens next without defending past effort. |
@@ -50,7 +50,7 @@ Ask how to make reporting a mistake less intimidating. In [our test](evals/RESUL
 
 The first mode leads. Each additional mode challenges or changes the same answer. A new selection replaces the old one. Repeated names count once. A typo leaves the selection intact.
 
-**Controls:** `/candyman` starts psilocybin. `/candyman status` shows the selection. `/candyman off` or “normal mode” stops it. Changing the topic doesn’t.
+**Controls:** `/candyman` starts mushrooms. `/candyman status` shows the selection. `/candyman off` or “normal mode” stops it. Changing the topic doesn’t.
 
 ## Install
 
@@ -88,15 +88,15 @@ Invoke `$candyman lsd mdma`. The [session guide](skills/candyman/SKILL.md) tells
 <details>
 <summary><strong>Other clients</strong></summary>
 
-For a standalone skill, run `npx skills add paulodearaujo/candyman --skill candyman`. OpenCode and Copilot commands are in [the OpenCode plugin](.opencode/plugins/candyman.mjs) and [Copilot integration](com.github.copilot/commands/candyman.md). Claude Code and Codex users can opt into automatic activation by creating `~/.claude/.candyman-always`; remove that file to disable automatic startup.
+OpenCode and Copilot commands are in [the OpenCode plugin](.opencode/plugins/candyman.mjs) and [Copilot integration](com.github.copilot/commands/candyman.md). Claude Code and Codex users can opt into automatic activation by creating `~/.claude/.candyman-always`; remove that file to disable automatic startup.
 
 </details>
 
 ## Does it help?
 
-In the [first ten comparisons](evals/RESULTS.md), Candyman won five, lost three and tied twice. We revised two modes and removed one after it repeatedly made simple tasks harder. The published examples were selected after testing, not measured on a fresh sample.
+In the [first ten comparisons](evals/RESULTS.md), Candyman won five, lost three and tied twice. We revised two modes and removed one after it repeatedly made simple tasks harder. The examples come from that pilot. They do not establish an advantage on new tasks.
 
-[Inspect the raw answers](evals/ab/) · [Run your own comparison](evals/README.md)
+[Inspect the raw answers](https://github.com/paulodearaujo/candyman/blob/911f88d1eda0aeadc9be0b7e3cd7eb23851f6412/evals/ab/final.jsonl) · [Run your own comparison](evals/README.md)
 
 ## Check the package
 

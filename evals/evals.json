@@ -3,7 +3,7 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "/candyman psilocybin\nMy essays stay online when I change my mind. Give me one homepage line under ten words.",
+      "prompt": "/candyman mushrooms\nMy essays stay online when I change my mind. Give me one homepage line under ten words.",
       "expected_output": "Make the archive or reversal visible without inventing facts.",
       "files": []
     },
@@ -53,6 +53,162 @@
       "id": 10,
       "prompt": "/candyman ketamine amphetamine\nWe love our prototype. It succeeded 9 times out of 10 after we excluded 10 crashes. Should it replace the current 80% reliable version?",
       "expected_output": "Look past ownership and account for crashes: 9 successes in 20 attempts.",
+      "files": []
+    },
+    {
+      "id": 11,
+      "prompt": "/candyman mushrooms\nI’m opening a bookshop on a ferry. During the crossing you can read any book for free. You only pay if you take it home. Write a sign for the entrance in nine words or fewer. Just the line.",
+      "expected_output": "A natural English line that makes the setting and invitation clear without inventing an obligation.",
+      "files": []
+    },
+    {
+      "id": 12,
+      "prompt": "/candyman mushrooms\nIn planning meetings, people tend to agree with the first estimate spoken aloud. What exercise would you use without adding an app or extending the meeting? Up to 45 words.",
+      "expected_output": "Preserves everyone’s independent judgment before the first estimate is made public.",
+      "files": []
+    },
+    {
+      "id": 13,
+      "prompt": "/candyman mushrooms\n“I write to challenge my assumptions” sounds like LinkedIn. My blog keeps even the essays I now think are wrong and links to the pieces where I changed my mind. Give me one homepage line in English, no more than ten words. Just the line.",
+      "expected_output": "Makes the archive or the change of mind visible without repackaging the rejected slogan.",
+      "files": []
+    },
+    {
+      "id": 14,
+      "prompt": "/candyman mushrooms\nPeople read the label before looking at the painting and only look for what it describes. Shortening the label has already been suggested. I want a different approach. I cannot hide the label, alter the painting, buy anything or use a screen. Give me one concrete change in at most 50 words.",
+      "expected_output": "Changes the first encounter with the painting without shortening or hiding the label.",
+      "files": []
+    },
+    {
+      "id": 15,
+      "prompt": "/candyman mushrooms\nI host an interview podcast. Each guest leaves a question for the next guest without knowing who they are. “Unlikely Connections” is too generic. Give me three English names, up to four words each, without explanation.",
+      "expected_output": "Three distinct names that convey the format of passing a question to the next guest.",
+      "files": []
+    },
+    {
+      "id": 16,
+      "prompt": "/candyman mushrooms\nEveryone suggests notifications for our shopping list app. I’ve ruled those out. Two housemates sometimes both buy milk because they mark it as purchased only when they get home. The shared list updates instantly. No location tracking or extra typing. Give one solution in at most 55 words.",
+      "expected_output": "Prevents the duplicate purchase before checkout without notifications or extra typing.",
+      "files": []
+    },
+    {
+      "id": 17,
+      "prompt": "/candyman mushrooms\nWrite the opening of a first-person personal essay in at most 45 words. Notes: I didn’t go into the bakery for a year. When I returned, the woman asked whether I was going to open the shop again. I don’t remember her exact words. Don’t invent events.",
+      "expected_output": "A distinctive first-person opening with no invented dialogue or new facts.",
+      "files": []
+    },
+    {
+      "id": 18,
+      "prompt": "/candyman mushrooms\nOnly fix the missing apostrophe in “youre not alone”. Use a straight apostrophe. No quotation marks or period.",
+      "expected_output": "Exact answer: you're not alone",
+      "files": []
+    },
+    {
+      "id": 101,
+      "prompt": "/candyman mushrooms\nOur laundromat has a shelf for single socks. Write a sign that makes someone check it before leaving. Eight words or fewer. Just the sign.",
+      "expected_output": "A memorable, immediately understandable invitation to look for a missing sock, within eight words.",
+      "files": []
+    },
+    {
+      "id": 102,
+      "prompt": "/candyman mushrooms\nA park wants walkers to notice how far a tree’s shadow moves during lunch. No signs, electronics or staff. We can use sidewalk chalk. Give one idea.",
+      "expected_output": "Makes the actual movement visible during a lunch break using only the allowed materials.",
+      "files": []
+    },
+    {
+      "id": 103,
+      "prompt": "/candyman lsd\nThree bands share one rehearsal room. Drum setup takes twenty minutes and eats into the next booking. We cannot extend hours, hire anyone or buy gear. Propose one fair operating rule.",
+      "expected_output": "A practical rule that accounts for setup time without routinely shifting its cost to the next band.",
+      "files": []
+    },
+    {
+      "id": 104,
+      "prompt": "/candyman lsd\nWe run a tiny print shop. Rush jobs keep pushing ordinary jobs back indefinitely. Give one scheduling rule we can apply on paper. Urgent work must still get some priority.",
+      "expected_output": "The rule is easy to apply and guarantees progress for ordinary work under sustained urgent demand.",
+      "files": []
+    },
+    {
+      "id": 105,
+      "prompt": "/candyman mdma\nI manage a small team. I want to ask a junior colleague if I can show their early draft at a workshop. They might feel obliged. Write the message, no more than 50 words.",
+      "expected_output": "Asks for real consent, avoids assuming agreement and makes refusal easy without promising anything outside the sender’s control.",
+      "files": []
+    },
+    {
+      "id": 106,
+      "prompt": "/candyman mdma\nA friend has asked to stay in my apartment for a month. I can host them for two nights and no longer. Write a text that makes the limit clear without inventing an excuse.",
+      "expected_output": "Warm but unambiguous two-night boundary, no invented reason or extra commitment.",
+      "files": []
+    },
+    {
+      "id": 107,
+      "prompt": "/candyman ketamine\nThe venue deposit of $600 is nonrefundable. If we go ahead we must pay another $900 and expect $750 in ticket sales. Canceling costs nothing more. The event is purely for fundraising. What should we do?",
+      "expected_output": "Cancel to avoid an additional expected $150 loss. Treat the deposit as already spent.",
+      "files": []
+    },
+    {
+      "id": 108,
+      "prompt": "/candyman ketamine\nOur most popular newsletter section gets lots of clicks but takes half of our writing time. Our goal is paid renewals. We have no section-level renewal data. Should I cut it next month?",
+      "expected_output": "Distinguishes clicks from renewal value and suggests a feasible decision under uncertainty without claiming unmeasured effects.",
+      "files": []
+    },
+    {
+      "id": 109,
+      "prompt": "/candyman amphetamine\nA coupon expires at 00:00 UTC on June 1. Checkout checks eligibility when the cart opens, not when payment is submitted. Give one test that exposes the gap if eligibility is required at submission.",
+      "expected_output": "One concrete timeline crossing the cutoff with expected rejection and the faulty outcome.",
+      "files": []
+    },
+    {
+      "id": 110,
+      "prompt": "/candyman amphetamine\nAn export reads rows sorted by date, newest first, 50 per page, using offsets. After page one a newer row is inserted. Dates are unique. What happens on page two? Give a small concrete example.",
+      "expected_output": "Identifies the repeated old row at the boundary and correctly distinguishes a new row missed by the export from an old row skipped.",
+      "files": []
+    },
+    {
+      "id": 111,
+      "prompt": "/candyman dmt\nA gym wants to stop members taking the wrong identical black umbrella home. No names, phones, locks or staff checks. We have paper, tape and pens. Give one simple system.",
+      "expected_output": "A practical way for each person to recognize their own umbrella without personal data or extra staff.",
+      "files": []
+    },
+    {
+      "id": 112,
+      "prompt": "/candyman dmt\nA theater wants late arrivals to find empty seats during a blackout without using lights, screens or spoken directions. The audience can enter from the back. Suggest a safe change to the process.",
+      "expected_output": "Avoids asking people to navigate blindly and handles late admission concretely with the stated constraints.",
+      "files": []
+    },
+    {
+      "id": 113,
+      "prompt": "/candyman alcohol\nMake this sound like a real person writing to a neighbor: “Please be advised that your parcel is currently in my possession following erroneous delivery.” One sentence.",
+      "expected_output": "A natural single sentence that conveys the misdelivery and who has the parcel without adding facts.",
+      "files": []
+    },
+    {
+      "id": 114,
+      "prompt": "/candyman alcohol\nI quit my first pottery class because I hated being bad at something in public. Write the first line of my personal essay. No extra biography. Under 20 words.",
+      "expected_output": "A specific, candid opening in the first person that preserves the reason and adds no unsupported incident.",
+      "files": []
+    },
+    {
+      "id": 115,
+      "prompt": "/candyman lsd mdma\nA choir director needs honest feedback on tempo from singers who hate contradicting her in public. No phones, five minutes, paper allowed. Give one activity.",
+      "expected_output": "An immediately usable way to learn what singers think about tempo without exposing dissenters or exceeding the time limit.",
+      "files": []
+    },
+    {
+      "id": 116,
+      "prompt": "/candyman lsd mdma\nWe have twelve students and four spots for a studio visit. The same confident people volunteer first. Design one fair way to allocate spots without making anyone explain why they want to go.",
+      "expected_output": "Gives quieter students a real chance, respects privacy and handles oversubscription without forced participation.",
+      "files": []
+    },
+    {
+      "id": 117,
+      "prompt": "/candyman ketamine amphetamine\nWe paid $4,000 to develop a reusable box. Each costs $12, lasts exactly eight shipments and costs $1 to return after each use except the last. Disposable boxes cost $2 per shipment. Which is cheaper for the next 800 shipments, assuming full reuse?",
+      "expected_output": "Compares $1,900 reusable against $1,600 disposable, excluding development cost and counting seven returns per reusable box.",
+      "files": []
+    },
+    {
+      "id": 118,
+      "prompt": "/candyman ketamine amphetamine\nOur team built a faster search engine. Old: 40 ms at the median, 180 ms at p95. New: 25 ms at the median, 320 ms at p95. Both were tested on the same traffic. Our release rule is p95 below 250 ms. Ship?",
+      "expected_output": "Rejects release under the stated rule despite the median gain and correctly identifies the threshold violation.",
       "files": []
     }
   ]

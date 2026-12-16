@@ -6,7 +6,7 @@ The table shows only retained modes, **selected after looking at the results**. 
 
 | Case | Selection | Verdict |
 | --- | --- | --- |
-| [1](#case-1) | psilocybin | Candyman |
+| [1](#case-1) | mushrooms | Candyman |
 | [2](#case-2) | lsd | Candyman |
 | [3](#case-3) | mdma | Candyman |
 | [4](#case-4) | ketamine | Candyman |
@@ -25,7 +25,7 @@ The table shows only retained modes, **selected after looking at the results**. 
 - **Candyman arm prompt:** the exact text the OMP extension injects ([`extensions/candyman.ts`](../extensions/candyman.ts) `syncContext`), followed by a blank line and the same plain task:
   `CANDYMAN MODE ACTIVE: <modes>. Replace any previous selection.\n\n` + SKILL.md body without frontmatter, cut before `## Session controls` + selected `references/<mode>.md` files joined by blank lines.
 - **Judge:** `slow` tier, separate stateless call, system `You are an impartial evaluator. Judge only the text provided.`, JSON schema `{reason, winner: A|B|tie}`. The judge sees the plain task, the case's `expected_output` as the criterion, and the two answers labelled A and B. It never sees the skill text, the mode names or which arm is which. Each case is judged twice with the order swapped.
-- [Exact inputs, outputs and verdicts for the retained modes](ab/final.jsonl).
+- [Exact inputs, outputs and verdicts for the retained modes](https://github.com/paulodearaujo/candyman/blob/911f88d1eda0aeadc9be0b7e3cd7eb23851f6412/evals/ab/final.jsonl). This pilot predates the English-only references and the rename to `mushrooms`. The table uses current mode names. The linked archive preserves the original prompts.
 
 Judge prompt template:
 
@@ -60,7 +60,7 @@ My essays stay online when I change my mind. Give me one homepage line under ten
 
 > Change your mind. Your essays stay online.
 
-**With `/candyman psilocybin`**
+**With Candyman (pilot)**
 
 > I change my mind. The essays stay.
 

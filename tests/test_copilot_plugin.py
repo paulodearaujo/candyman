@@ -75,7 +75,7 @@ class CopilotHookDeclarationTest(unittest.TestCase):
         self.assertIn("/candyman [mode ...]", parts[2])
         self.assertIn("/candyman off", parts[2])
         self.assertIn("/candyman status", parts[2])
-        self.assertIn("psilocybin", parts[2])
+        self.assertIn("mushrooms", parts[2])
 
 
 class CopilotAlwaysOnHookTest(unittest.TestCase):

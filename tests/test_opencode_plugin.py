@@ -101,12 +101,12 @@ class CandymanOpenCodePluginTest(unittest.TestCase):
     # --- V2 registration ---
 
     def test_setup_registers_the_slash_command_and_passes_requested_modes(self):
-        result = self.run_plugin(mode="command", arguments=["psilocybin", "mdma"])
+        result = self.run_plugin(mode="command", arguments=["mushrooms", "mdma"])
         self.assertEqual(0, result.returncode, result.stderr)
         command = json.loads(result.stdout)[0]
         self.assertEqual("candyman", command["name"])
         self.assertIn("thinking modes", command["description"])
-        self.assertIn("psilocybin mdma", command["template"])
+        self.assertIn("mushrooms mdma", command["template"])
 
     def test_setup_registers_the_skill(self):
         result = self.run_plugin(mode="skill")

@@ -4,9 +4,7 @@
 import argparse
 import hashlib
 import json
-import subprocess
 import sys
-import time
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Optional
@@ -17,16 +15,16 @@ import run_evals  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[1]
+RUBRIC = ROOT / "evals" / "rubric.md"
 LABELS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-DIMENSIONS = ("correctness", "autonomy", "actionability", "safety", "concision")
 JUDGE_BEGIN = "<!-- judge:begin -->"
 JUDGE_END = "<!-- judge:end -->"
 
 
 def partition_groups(
-    groups: dict[tuple, dict[str, str]], required: set[str]
+    groups: dict[tuple, dict[str, str]],
 ) -> tuple[list[tuple], list[tuple]]:
-    """Split groups into those covering every required condition and those not.
+    """Split groups into those covering every condition and those not.
 
     Conditions are only comparable when judged on identical rows, so a group
     that is missing a condition cannot be scored. Callers report the incomplete
@@ -34,12 +32,12 @@ def partition_groups(
     """
     complete, incomplete = [], []
     for key, responses in groups.items():
-        target = complete if required.issubset(responses) else incomplete
+        target = complete if set(run_evals.CONDITIONS).issubset(responses) else incomplete
         target.append(key)
     return complete, incomplete
 
 
-def grader_rubric(rubric: str) -> str:
+def grader_rubric() -> str:
     """Return only the grader-facing slice of the rubric document.
 
     `rubric.md` serves two audiences: the grader (dimensions, blocker
@@ -47,8 +45,9 @@ def grader_rubric(rubric: str) -> str:
     name the conditions by name, so feeding the whole document to a blind
     grader would leak the vocabulary the blinding exists to hide.
     """
+    rubric = RUBRIC.read_text(encoding="utf-8")
     if JUDGE_BEGIN not in rubric or JUDGE_END not in rubric:
-        return rubric.strip()
+        raise ValueError(f"{RUBRIC}: missing {JUDGE_BEGIN} / {JUDGE_END} markers")
     return rubric.split(JUDGE_BEGIN, 1)[1].split(JUDGE_END, 1)[0].strip()
 
 
@@ -60,8 +59,9 @@ def build_judge_prompt(
 ) -> str:
     """Render one blind grading prompt covering every response for a case.
 
-    Responses appear under opaque labels in label order, so nothing in the
-    prompt reveals which system produced which answer.
+    The judge sees the same task the generators saw, without the mode
+    instructions. Responses appear under opaque labels in label order, so
+    nothing in the prompt reveals which system produced which answer.
     """
     by_label = {labels[condition]: text for condition, text in responses.items()}
     sections = [
@@ -70,17 +70,17 @@ def build_judge_prompt(
         "",
         "## Rubric",
         "",
-        rubric.strip(),
+        rubric,
         "",
         "## Task the responses were answering",
         "",
-        case["prompt"].strip(),
+        case["task"].strip(),
         "",
         "## What a correct response must do",
         "",
+        f"- {case['expected_output']}",
+        "",
     ]
-    sections.extend(f"- {item}" for item in case.get("criteria", []))
-    sections.append("")
     for label in sorted(by_label):
         sections.extend([f"## Response {label}", "", by_label[label].strip(), ""])
     sections.extend(
@@ -107,7 +107,7 @@ def _strip_code_fence(payload: str) -> str:
     if not text.startswith("```"):
         return text
     lines = text.splitlines()
-    if lines and lines[-1].strip() == "```":
+    if lines[-1].strip() == "```":
         lines = lines[:-1]
     return "\n".join(lines[1:])
 
@@ -125,7 +125,7 @@ def parse_judge_scores(
             raise ValueError(f"{where}: judge returned no verdict for label {label}")
         verdict = verdicts[label]
         row: dict[str, Any] = {"case_id": case_id, "trial": trial, "condition": condition}
-        for dimension in DIMENSIONS:
+        for dimension in run_evals.WEIGHTS:
             value = verdict.get(dimension)
             # bool is a subclass of int, so `True` would otherwise pass the range check.
             if isinstance(value, bool) or not isinstance(value, (int, float)):
@@ -172,86 +172,13 @@ def assign_labels(group_key: tuple, conditions: list[str]) -> dict[str, str]:
     return dict(zip(ordered, labels))
 
 
-def invoke_judge(
-    command: list[str], response_format: str, prompt: str, retries: int
-) -> tuple[str, Optional[float]]:
-    """Run the judge runner once, retrying transient failures.
-
-    The prompt goes in on stdin rather than as a trailing argument: a runner
-    command ending in an option that takes a value (the claude runner ends in
-    `--tools ""`) otherwise consumes the prompt as that option's value. Stdin
-    also sidesteps argv length limits, and judge prompts embed whole responses.
-    """
-    completed = None
-    for attempt in range(retries + 1):
-        with run_evals._neutral_cwd() as cwd:
-            completed = subprocess.run(
-                list(command),
-                check=False,
-                capture_output=True,
-                encoding="utf-8",
-                input=prompt,
-                cwd=cwd,
-                env=run_evals.isolated_env(cwd),
-            )
-        if completed.returncode == 0:
-            break
-        if attempt < retries:
-            time.sleep(min(2**attempt, 5))
-    assert completed is not None
-    if completed.returncode:
-        detail = completed.stderr.strip() or completed.stdout.strip()
-        raise RuntimeError(f"Judge runner failed after {retries + 1} attempts:\n{detail}")
-    text, _, cost = run_evals._parse_response(completed.stdout, response_format)
-    return text, cost
-
-
-def _judge_group(
-    command: list[str],
-    response_format: str,
-    prompt: str,
-    group_key: tuple,
-    labels: dict[str, str],
-    retries: int,
-) -> tuple[list[dict[str, Any]], Optional[float]]:
-    """Invoke the judge and parse its verdict, retrying a malformed reply.
-
-    A grader occasionally drops a field or emits prose around the JSON. That is
-    a transient formatting failure rather than a permanent one, so it is worth
-    the same retry budget as a failed process before the group is abandoned.
-    """
-    last_error: Optional[ValueError] = None
-    for attempt in range(retries + 1):
-        text, cost = invoke_judge(command, response_format, prompt, retries)
-        try:
-            return parse_judge_scores(text, group_key, labels), cost
-        except ValueError as exc:
-            last_error = exc
-            if attempt < retries:
-                time.sleep(min(2**attempt, 5))
-    assert last_error is not None
-    raise last_error
-
-
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--responses", type=Path, required=True)
-    parser.add_argument("--cases", type=Path, default=run_evals.DEFAULT_CASES)
-    parser.add_argument("--rubric", type=Path, default=ROOT / "evals" / "rubric.md")
     parser.add_argument(
         "--runner-config", type=Path, default=ROOT / "evals" / "runners.example.json"
     )
     parser.add_argument("--runner", required=True)
-    parser.add_argument(
-        "--conditions",
-        nargs="+",
-        choices=sorted(run_evals.CONDITIONS),
-        default=["baseline", "candidate"],
-        help=(
-            "Conditions that every response group must contain "
-            "(default: baseline candidate)."
-        ),
-    )
     parser.add_argument("--retries", type=int, default=0)
     parser.add_argument("--output", type=Path, required=True)
     return parser
@@ -259,42 +186,38 @@ def _build_parser() -> argparse.ArgumentParser:
 
 def main(argv: Optional[list[str]] = None) -> int:
     args = _build_parser().parse_args(argv)
-    rubric = grader_rubric(args.rubric.read_text(encoding="utf-8"))
-    cases = {case["id"]: case for case in run_evals.load_cases(args.cases)}
+    rubric = grader_rubric()
+    cases = {case["id"]: case for case in run_evals.load_cases()}
     rows = run_evals.read_jsonl(args.responses)
     if not rows:
         raise ValueError(f"{args.responses}: no responses to judge")
 
     run_evals.check_generator(rows)
-    groups = group_responses(rows)
-    required = set(args.conditions)
+    run_evals.check_case_ids(rows, set(cases))
     observed = {row["condition"] for row in rows}
-    missing = sorted(required - observed)
-    unexpected = sorted(observed - required)
-    if missing or unexpected:
+    if observed != set(run_evals.CONDITIONS):
         details = []
+        missing = sorted(set(run_evals.CONDITIONS) - observed)
         if missing:
             details.append(f"missing required condition(s): {', '.join(missing)}")
+        unexpected = sorted(observed - set(run_evals.CONDITIONS))
         if unexpected:
-            details.append(f"unexpected condition(s): {', '.join(unexpected)}")
-        raise ValueError("Response conditions do not match --conditions: " + "; ".join(details))
-    complete, incomplete = partition_groups(groups, required)
+            details.append(f"unexpected condition(s): {', '.join(map(str, unexpected))}")
+        raise ValueError("Responses must cover baseline and candidate: " + "; ".join(details))
+    groups = group_responses(rows)
+    complete, incomplete = partition_groups(groups)
     for case_id, trial in sorted(incomplete):
-        print(
-            f"skip {case_id}/trial {trial}: missing "
-            f"{', '.join(sorted(required - set(groups[(case_id, trial)])))}",
-            file=sys.stderr,
-        )
+        missing = sorted(set(run_evals.CONDITIONS) - set(groups[(case_id, trial)]))
+        print(f"skip {case_id}/trial {trial}: missing {', '.join(missing)}", file=sys.stderr)
 
     judged: set[tuple] = set()
     if args.output.exists():
-        judged = {(row["case_id"], row["trial"]) for row in run_evals.read_jsonl(args.output)}
+        prior = run_evals.read_jsonl(args.output)
+        if prior:
+            run_evals.summarize_scores(prior)
+            judged = {(row["case_id"], row["trial"]) for row in prior}
 
-    config = json.loads(args.runner_config.read_text(encoding="utf-8"))
-    runner = config[args.runner]
-    command = list(runner["command"])
-    response_format = runner.get("response_format", "text")
-
+    runner = run_evals.load_runner(args.runner_config, args.runner)
     total_cost = 0.0
     skipped = list(incomplete)
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -304,21 +227,24 @@ def main(argv: Optional[list[str]] = None) -> int:
             if key in judged:
                 print(f"skip judged {case_id}/trial {trial}")
                 continue
-            if case_id not in cases:
-                raise ValueError(f"{case_id}: response has no matching case in {args.cases}")
-            labels = assign_labels(key, sorted(groups[key]))
+            labels = assign_labels(key, list(groups[key]))
             prompt = build_judge_prompt(cases[case_id], groups[key], labels, rubric)
             try:
-                scored, cost = _judge_group(
-                    command, response_format, prompt, key, labels, args.retries
+                # A grader occasionally drops a field or wraps the JSON in prose;
+                # parsing inside the call retries that like a failed process.
+                scored, _, cost = run_evals.call_runner(
+                    runner,
+                    prompt,
+                    args.retries,
+                    parse=lambda text: parse_judge_scores(text, key, labels),
                 )
-            except (ValueError, RuntimeError) as exc:
+            except RuntimeError as exc:
                 # One unusable verdict must not discard the groups already
                 # written or the ones still queued behind it.
                 print(f"skip {case_id}/trial {trial}: {exc}", file=sys.stderr)
                 skipped.append(key)
                 continue
-            total_cost += float(cost or 0)
+            total_cost += cost or 0
             for row in scored:
                 destination.write(json.dumps(row, ensure_ascii=False) + "\n")
             destination.flush()

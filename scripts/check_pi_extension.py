@@ -204,14 +204,15 @@ def latest_enabled(entries_response: dict[str, Any]) -> bool:
 
 def check_modes(client: RpcClient) -> None:
     """Check the instructions delivered to the real agent without a model call."""
-    names = "psilocybin lsd mdma ketamine amphetamine dmt alcohol".split()
+    references = ROOT / "skills" / "candyman" / "references"
+    names = sorted(path.stem for path in references.glob("*.md"))
     cases = [(name, name) for name in names] + [
         ("lsd mdma lsd", "lsd mdma"),
         ("status", "lsd mdma"),
         ("unknown ketamine", "lsd mdma"),
         ("ketamine amphetamine", "ketamine amphetamine"),
         ("off", ""),
-        ("", "psilocybin"),
+        ("", "mushrooms"),
     ]
     for index, (command, expected) in enumerate(cases):
         response, events = client.request(
@@ -233,7 +234,7 @@ def check_modes(client: RpcClient) -> None:
         selected = [line[3:] for line in last["content"].splitlines() if line.startswith("## ")]
         assert selected == expected.split(), (command, selected)
         for name in selected:
-            reference = ROOT / "skills" / "candyman" / "references" / f"{name}.md"
+            reference = references / f"{name}.md"
             assert reference.read_text(encoding="utf8").strip() in last["content"]
 
 

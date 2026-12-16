@@ -26,7 +26,7 @@ const STATUS_KEY = "candyman";
 
 const STOP_PHRASES = new Set(["stop candyman mode", "normal mode"]);
 const DISABLED_NOTICE = "Candyman off. Stop using all earlier Candyman modes.";
-const DEFAULT_MODE = "psilocybin";
+const DEFAULT_MODE = "mushrooms";
 
 type CandymanConfig = {
   alwaysOn?: boolean;
@@ -201,7 +201,7 @@ export default function candymanExtension(pi: ExtensionAPI) {
   };
 
   pi.registerFlag("candyman", {
-    description: "Start Candyman with psilocybin enabled",
+    description: "Start Candyman with mushrooms enabled",
     type: "boolean",
     default: false,
   });
