@@ -4,11 +4,9 @@
 <p align="center"><a href="#install">Install</a> · <a href="#menu">Menu</a> · <a href="#mix-your-own">Mix your own</a> · <a href="evals/evidence/9d32524.json">Eval evidence</a></p>
 <p align="center"><a href="https://github.com/paulodearaujo/candyman/actions/workflows/plugin-load-check.yml"><img alt="Claude Code and hook checks" src="https://github.com/paulodearaujo/candyman/actions/workflows/plugin-load-check.yml/badge.svg"></a> <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-8657ce"></a></p>
 
-Use `mushrooms` when the first idea could belong to anyone. Try `mescaline` when the first screen could belong to any product.
+Think outside the box. Pick a Candyman mode or mix your own.
 
 **Mescaline and MDMA are works in progress (WIP).** For Mescaline, review the rendered result and try the main interaction before shipping. For MDMA, give it your draft and, if you have one, a short sample in your own voice.
-
-Pick a mode before your first question or switch halfway through a conversation.
 
 ```sh
 npx skills add paulodearaujo/candyman --skill candyman
@@ -20,7 +18,7 @@ Start a new session. Send `/candyman`, then your task. For the full plugin, [cho
 
 | When you want to… | Order | What it does |
 | --- | --- | --- |
-| Find a hook for a post, lesson or product | [mushrooms](skills/candyman/references/mushrooms.md) | Imagines a slightly different client and spots the pitch that could go to either one. |
+| Find a fresh approach | [mushrooms](skills/candyman/references/mushrooms.md) | Changes one detail in the brief to see which ideas actually fit. |
 | Design an interface with a point of view | [mescaline](skills/candyman/references/mescaline.md) (WIP) | Consults platform guidance, explores visual directions, and checks the result on its target platform. |
 | Rewrite a draft so it still sounds like you | [mdma](skills/candyman/references/mdma.md) (WIP) | Keeps the writer's rhythm and details while cutting filler. Start with `/candyman mdma`. |
 
