@@ -4,7 +4,7 @@
 <p align="center"><a href="#install">Install</a> · <a href="#menu">Menu</a> · <a href="#mix-your-own">Mix your own</a> · <a href="evals/evidence/9d32524.json">Eval evidence</a></p>
 <p align="center"><a href="https://github.com/paulodearaujo/candyman/actions/workflows/plugin-load-check.yml"><img alt="Claude Code and hook checks" src="https://github.com/paulodearaujo/candyman/actions/workflows/plugin-load-check.yml/badge.svg"></a> <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-8657ce"></a></p>
 
-Think outside the box. Pick a Candyman mode or mix your own.
+Same prompt, different headspace. Pick a Candyman mode or mix your own.
 
 **Mescaline and MDMA are works in progress (WIP).** For Mescaline, review the rendered result and try the main interaction before shipping. For MDMA, give it your draft and, if you have one, a short sample in your own voice.
 
