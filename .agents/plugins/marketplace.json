@@ -1,0 +1,20 @@
+{
+  "name": "candyman",
+  "interface": {
+    "displayName": "Candyman"
+  },
+  "plugins": [
+    {
+      "name": "candyman",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "candyman",
+  "version": "1.0.0",
+  "description": "Choose and combine eight thinking modes for the session. Use /candyman lsd mdma, /candyman status or /candyman off.",
+  "license": "MIT",
+  "homepage": "https://github.com/paulodearaujo/candyman",
+  "skills": "./skills/",
+  "sessionStart": {
+    "skill": "candyman"
+  },
+  "interface": {
+    "displayName": "Candyman",
+    "shortDescription": "Combine thinking modes for a session"
+  }
+}

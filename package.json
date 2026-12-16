@@ -1,0 +1,29 @@
+{
+  "name": "candyman",
+  "version": "1.0.0",
+  "description": "Choose and combine eight thinking modes for the session. Use /candyman lsd mdma, /candyman status or /candyman off.",
+  "license": "MIT",
+  "homepage": "https://github.com/paulodearaujo/candyman",
+  "private": true,
+  "main": "./.opencode/plugins/candyman.mjs",
+  "keywords": [
+    "pi-package"
+  ],
+  "omp": {
+    "skills": ["./skills"],
+    "extensions": [
+      "./extensions/candyman.ts"
+    ]
+  },
+  "pi": {
+    "extensions": [
+      "./extensions/candyman.ts"
+    ],
+    "skills": [
+      "./skills"
+    ]
+  },
+  "scripts": {
+    "test": "python3 -m unittest discover -s tests"
+  }
+}

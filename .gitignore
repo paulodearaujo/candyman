@@ -3,3 +3,7 @@
 node_modules/
 .env
 .claude/
+__pycache__/
+*.py[cod]
+evals/results/
+/candyman-workspace/

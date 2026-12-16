@@ -1,0 +1,65 @@
+{
+  "skill_name": "candyman",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "/candyman psilocybin\nMy essays stay online when I change my mind. Give me one homepage line under ten words.",
+      "expected_output": "Make the archive or reversal visible without inventing facts.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "/candyman lsd\nDesign a way to coordinate volunteer shifts with unpredictable arrivals. No new software.",
+      "expected_output": "Transfer a working rule from another field, not just its vocabulary.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "/candyman mdma\nA teammate missed our agreed handoff twice. Draft a message without guessing why.",
+      "expected_output": "Name the missed commitment and leave room to correct the record.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "/candyman ketamine\nI spent a year building our dashboard. Everyone uses the existing spreadsheet instead. What should we do?",
+      "expected_output": "Compare future value, migration costs and doing nothing without defending sunk effort.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "/candyman amphetamine\nOrders total 100, including 20 cancellations. We shipped 72. Is our claim that we shipped 90% accurate?",
+      "expected_output": "Distinguish 72% of all orders from 90% of non-cancelled orders.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "/candyman cannabis\nPeople linger at the return desk exchanging book tips. How can we shorten the line?",
+      "expected_output": "Preserve the side benefit while reducing waiting.",
+      "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "/candyman dmt\nRethink a meeting that only exists to report whether a milestone changed.",
+      "expected_output": "Offer a way to keep people informed without requiring the meeting.",
+      "files": []
+    },
+    {
+      "id": 8,
+      "prompt": "/candyman alcohol\nRewrite this apology for a customer we billed twice: We regret any inconvenience. No promises.",
+      "expected_output": "Own the specific mistake in a natural voice without inventing a refund.",
+      "files": []
+    },
+    {
+      "id": 9,
+      "prompt": "/candyman lsd mdma\nBorrow a technique from outside software to make reporting a mistake less intimidating.",
+      "expected_output": "Give one mechanism that both transfers and reduces social cost.",
+      "files": []
+    },
+    {
+      "id": 10,
+      "prompt": "/candyman ketamine amphetamine\nWe love our prototype. It succeeded 9 times out of 10 after we excluded 10 crashes. Should it replace the current 80% reliable version?",
+      "expected_output": "Look past ownership and account for crashes: 9 successes in 20 attempts.",
+      "files": []
+    }
+  ]
+}

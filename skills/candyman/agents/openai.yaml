@@ -1,0 +1,7 @@
+interface:
+  display_name: "Candyman"
+  short_description: "Combine eight thinking modes in one session"
+  default_prompt: "Use $candyman with psilocybin and lsd."
+
+policy:
+  allow_implicit_invocation: false

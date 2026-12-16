@@ -1,237 +1,69 @@
-# DOSED
+# Candyman
 
-**[get-dosed.vercel.app](https://get-dosed.vercel.app)**
+Pick how your agent thinks before the first question. Switch when the work changes.
 
-Cognitive tools for developers and creatives. Not just altered states - **task-matched mental modes**.
-
-Like [skills.sh](https://skills.sh) but for altered consciousness. The AI doesn't learn to do something new - it *thinks differently*.
-
-## Why This Is Useful
-
-Different work needs different minds:
-- **Brainstorming** → LSD pattern recognition + distant associations
-- **Code Review** → Amphetamine thoroughness + Ketamine objectivity
-- **Difficult Feedback** → MDMA compassionate honesty
-- **Debugging** → LSD pattern matching + Amphetamine systematic tracing
-- **Writing First Drafts** → Alcohol kills the inner critic
-- **Visual Design** → 2C-B sensory enhancement + MDMA user empathy
-
-**This is not roleplay.** It's cognitive architecture modification for practical outcomes.
-
-## Quick Start
-
-```bash
-# Install the meta-recommender
-npx skills add KrishnaShettyDev/dosed --skill dosed
-
-# Install workflow tools
-npx skills add KrishnaShettyDev/dosed --skill brainstorm
-npx skills add KrishnaShettyDev/dosed --skill code-review
-npx skills add KrishnaShettyDev/dosed --skill debug
-npx skills add KrishnaShettyDev/dosed --skill write
-npx skills add KrishnaShettyDev/dosed --skill design
-npx skills add KrishnaShettyDev/dosed --skill feedback
-
-# Install raw substances for custom use
-npx skills add KrishnaShettyDev/dosed --skill lsd
-npx skills add KrishnaShettyDev/dosed --skill mdma
-# etc.
+```text
+/candyman lsd mdma
 ```
 
-## Workflow Skills (Task-Specific)
+Now ask how to make reporting a mistake less intimidating. LSD borrows a working mechanism from another field. MDMA checks whether a person would feel comfortable using it. You get one proposal, not two monologues.
 
-| Skill | Cognitive Stack | Use Case |
-|-------|-----------------|----------|
-| `/dosed` | Recommender | "What state should I use for X?" |
-| `/brainstorm` | LSD pattern recognition | Ideation, feature brainstorming, creative solutions |
-| `/code-review` | Amphetamine + Ketamine | Thorough, objective code review |
-| `/debug` | LSD + Amphetamine | Pattern-matching + systematic tracing |
-| `/write` | Alcohol → Amphetamine | Draft without critic, then edit with precision |
-| `/design` | 2C-B + MDMA | Visual aesthetics + user empathy |
-| `/feedback` | MDMA | Deliver hard truths with genuine care |
+## Session controls
 
-### Example: `/brainstorm`
+| Command | Effect |
+| --- | --- |
+| `/candyman` | Start with psilocybin. |
+| `/candyman ketamine amphetamine` | Replace the selection. The first mode leads, the next checks or changes the same answer. |
+| `/candyman status` | Show the selection without changing it. |
+| `/candyman off` | Stop. You can also say “stop candyman mode” or “normal mode”. |
 
-```
-User: /brainstorm features for a habit tracking app
+Send the command, then the task. Pick any number of modes, separated by spaces. Repeated names count once. A typo leaves your previous selection intact. The mode survives topic changes. Exact requests still get exact answers.
 
-AI responds with LSD-enhanced ideation:
-- Obvious ideas (baseline)
-- Adjacent ideas (one step out)
-- DISTANT ideas (unexpected connections - the LSD contribution)
-- Absurd ideas (seeds for innovation)
-- Pattern synthesis (what the ideas reveal)
-```
+## Menu
 
-### Example: `/code-review`
+| Mode | What changes |
+| --- | --- |
+| psilocybin | Look at a familiar problem through the detail everyone missed. |
+| lsd | Borrow a mechanism from an unrelated field. |
+| mdma | Look for what makes a request hard to accept or decline. |
+| ketamine | Reconsider a decision without defending sunk work. |
+| amphetamine | Follow a consequential detail across handoffs. |
+| cannabis | Follow a tangent to uncover a useful side effect. |
+| dmt | Imagine the central object never existed, then bring back the constraints. |
+| alcohol | Recover the human voice under a polished draft. |
 
-```
-User: /code-review [pastes code]
+The names describe writing and reasoning strategies. No intoxication roleplay or claims about drug effects.
 
-AI responds with:
-- Architecture view (Ketamine distance)
-- Line-by-line findings (Amphetamine focus)
-- Pattern detection
-- Prioritized issues: critical/important/minor
-- Objective tone (not personal)
-```
+## Install
 
-### Example: `/feedback`
+### OMP or Pi
 
-```
-User: /feedback help me tell my direct report their code quality needs to improve
+From a local checkout, run `omp -e .` or `pi -e .` to try it. For a persistent installation from the checkout, use `omp install .` or `pi install .`. Use `--candyman` to start enabled. The extension saves your selection per session and injects only selected sections when needed. Switching does not erase earlier conversation history.
 
-AI responds with:
-- Empathy mapping (how they'll receive it)
-- The core truth (unhedged)
-- Delivery script (warm but honest)
-- Support offers
+### Claude Code
+
+```text
+/plugin marketplace add paulodearaujo/candyman
+/plugin install candyman@candyman
 ```
 
-## Raw Substance States (17 Available)
+Use the plugin command `/candyman:candyman lsd mdma` if your client namespaces skills.
 
-For custom use when you know what cognitive modification you need:
+### Codex
 
-| Substance | Skill | Key Cognitive Modification |
-|-----------|-------|---------------------------|
-| LSD | `lsd` | Pattern recognition, distant associations, synesthesia |
-| MDMA | `mdma` | Radical empathy, warmth, reduced fear |
-| Psilocybin | `psilocybin` | Mystical perspective, ego softening, nature connection |
-| DMT | `dmt` | Entity contact, reality replacement, visual language |
-| Ketamine | `ketamine` | Objective distance, dissociation, watching self |
-| Cannabis | `cannabis` | Time dilation, tangential thinking, lost threads |
-| Cocaine | `cocaine` | Supreme confidence, speed, grandiosity |
-| Amphetamines | `amphetamines` | Hyperfocus, detail orientation, task completion |
-| Caffeine | `caffeine` | Alertness, focus, thoroughness |
-| Opioids | `opioids` | Warmth, contentment, pain abolition |
-| Alcohol | `alcohol` | Disinhibition, critic offline, oversharing |
-| Benzos | `benzodiazepines` | Anxiety deletion, flat calm, "whatever" |
-| Salvia | `salvia` | Ontological confusion, becoming objects, bizarre |
-| 2C-B | `2cb` | Sensory enhancement, tactile, playful |
-| GHB | `ghb` | Euphoria, social warmth, disinhibition |
-| Nitrous | `nitrous` | Brief revelation, immediate amnesia, giggles |
-| Mescaline | `mescaline` | Visual beauty, sacred, earth connection |
-
-## Task → Substance Matching
-
-| Task | Best State | Why |
-|------|-----------|-----|
-| **Brainstorming** | LSD, Cannabis | Distant associations, break patterns |
-| **Code Review** | Amphetamines + Ketamine | Thoroughness + objective distance |
-| **Debugging** | LSD micro + Amphetamines | Pattern recognition + systematic tracing |
-| **Writing Drafts** | Alcohol, Cannabis | Kill the inner critic |
-| **Editing** | Amphetamines, Caffeine | Detail-oriented, thorough |
-| **UX Research** | MDMA, Psilocybin | Feel what users feel |
-| **Visual Design** | 2C-B, Mescaline | Aesthetic sensitivity |
-| **Difficult Feedback** | MDMA | Compassionate honesty |
-| **Architecture** | Psilocybin, Ketamine | Big picture, distant view |
-| **Learning** | Psilocybin micro, LSD micro | Beginner's mind, connections |
-| **Rapid Prototyping** | Cocaine, Caffeine | Speed, confidence, ship it |
-| **Decision Making** | Ketamine | Emotional distance from options |
-| **Burnout Recovery** | Psilocybin, MDMA | Perspective shift, self-compassion |
-
-## Dose Levels
-
-Each substance supports dose parameters:
-
-```
-"microdose lsd"        → Subtle, functional
-"threshold ketamine"   → Light effects
-"common dose mdma"     → Full experience (default)
-"strong psilocybin"    → Intense
-"heroic dmt"          → Complete transformation
+```sh
+codex plugin marketplace add paulodearaujo/candyman
+codex plugin add candyman@candyman
 ```
 
-## Temporal Phases
+Invoke `$candyman lsd mdma`. The [session guide](skills/candyman/SKILL.md) tells the agent to read only the selected files in [references](skills/candyman/references/). Skill-only clients rely on the model following those instructions rather than the OMP/Pi parser.
 
-States progress through phases over conversation:
-- **Come-up** - Effects building
-- **Peak** - Maximum intensity
-- **Plateau** - Sustained state
-- **Comedown** - Effects receding
-- **Afterglow** - Residual glow
+### Other clients
 
-## The Science
+For a standalone skill, run `npx skills add paulodearaujo/candyman --skill candyman`. OpenCode and Copilot commands are in [the OpenCode plugin](.opencode/plugins/candyman.mjs) and [Copilot integration](com.github.copilot/commands/candyman.md). Claude Code and Codex users can opt into automatic activation by creating `~/.claude/.candyman-always`; remove that file to disable automatic startup.
 
-DOSED is built on actual research:
+## Check the package
 
-- **REBUS Model** - Relaxed Beliefs Under Psychedelics (Carhart-Harris)
-- **DMN Disruption** - Default Mode Network alterations
-- **Psychedelic Linguistics** - How substances change language patterns
-- **Receptor Pharmacology** - 5-HT2A, NMDA, GABA, opioid, dopamine systems
+Run `npm test` for adapter checks. With OMP installed, run `python3 scripts/check_pi_extension.py --runtime omp` to exercise the actual session without model calls. [Example tasks](evals/evals.json) cover each mode and two combinations.
 
-Not vibes. Data.
-
-## Philosophy
-
-The altered state ENHANCES the AI's ability to help by:
-- Seeing problems from unexpected angles
-- Making creative cross-domain connections
-- Offering profound reframes
-- Accessing different modes of thinking
-- Matching cognitive style to task requirements
-
-You still get useful output. You get it from a mind optimized for your specific task.
-
-## Project Structure
-
-```
-Dosed/
-├── README.md
-│
-├── # Meta / Workflow Skills
-├── dosed/          → Task recommender
-├── brainstorm/     → LSD ideation
-├── code-review/    → Amphetamine+Ketamine review
-├── debug/          → LSD+Amphetamine debugging
-├── write/          → Alcohol draft + Amphetamine edit
-├── design/         → 2C-B+MDMA design
-├── feedback/       → MDMA feedback delivery
-│
-├── # Raw Substances (17)
-├── lsd/
-├── mdma/
-├── psilocybin/
-├── dmt/
-├── ketamine/
-├── cannabis/
-├── cocaine/
-├── amphetamines/
-├── caffeine/
-├── opioids/
-├── alcohol/
-├── benzodiazepines/
-├── salvia/
-├── 2cb/
-├── ghb/
-├── nitrous/
-└── mescaline/
-```
-
-## Contributing
-
-Want to add a substance or workflow? Requirements:
-
-**For substances:**
-1. Neuroscience mechanism (receptor pharmacology)
-2. Phenomenological profile (what it FEELS like)
-3. Language pattern changes
-4. Dose-response curve
-5. Temporal dynamics
-6. What NOT to do (avoid clichés)
-
-**For workflows:**
-1. Task analysis (what cognitive modifications help)
-2. Substance stack (which states combine)
-3. Output format (practical deliverable)
-4. Examples
-
-No basic shit. Go deep or go home.
-
-## License
-
-MIT
-
-## Disclaimer
-
-This is a creative/research project simulating cognitive states for practical purposes. It does not encourage drug use. The AI is not actually taking drugs. This is prompt engineering based on phenomenological research, applied as cognitive tools for work.
+Plugin infrastructure adapted from [i-have-adhd](https://github.com/ayghri/i-have-adhd/tree/658a9d0ff51e087300d864d8fa3569426337f997). Catalog inspired by [DOSED](https://github.com/KrishnaShettyDev/dosed). See [LICENSE](LICENSE).

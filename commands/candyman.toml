@@ -1,0 +1,4 @@
+description = "Choose thinking modes for this session."
+prompt = """
+Use the candyman skill and read only its selected references. Command: /candyman {{args}}
+"""
