@@ -19,7 +19,4 @@ In nonfiction, put the surprise in the connection between known facts. Never sup
 - For activation or a switch, read only the selected files below, relative to this skill directory. If a required file is unavailable, report it rather than guessing. Reuse the rules across turns until the selection changes. A command alone gets one line of confirmation.
 
 - [mushrooms](../../../skills/candyman/references/mushrooms.md)
-- [lsd](../../../skills/candyman/references/lsd.md)
-- [mdma](../../../skills/candyman/references/mdma.md)
-- [ketamine](../../../skills/candyman/references/ketamine.md)
-- [amphetamine](../../../skills/candyman/references/amphetamine.md)
+- [mescaline](../../../skills/candyman/references/mescaline.md)

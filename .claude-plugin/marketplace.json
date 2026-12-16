@@ -1,14 +1,14 @@
 {
   "$schema": "https://www.schemastore.org/claude-code-marketplace.json",
   "name": "candyman",
-  "description": "Choose and combine thinking modes for the session. Use /candyman lsd mdma, /candyman status or /candyman off.",
+  "description": "Choose and combine thinking modes for the session. Use /candyman mushrooms mescaline, /candyman status or /candyman off.",
   "owner": {
     "name": "paulodearaujo"
   },
   "plugins": [
     {
       "name": "candyman",
-      "description": "Choose and combine thinking modes for the session. Use /candyman lsd mdma, /candyman status or /candyman off.",
+      "description": "Choose and combine thinking modes for the session. Use /candyman mushrooms mescaline, /candyman status or /candyman off.",
       "source": "./",
       "category": "productivity"
     }

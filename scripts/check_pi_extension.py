@@ -207,10 +207,11 @@ def check_modes(client: RpcClient) -> None:
     references = ROOT / "skills" / "candyman" / "references"
     names = sorted(path.stem for path in references.glob("*.md"))
     cases = [(name, name) for name in names] + [
-        ("lsd mdma lsd", "lsd mdma"),
-        ("status", "lsd mdma"),
-        ("unknown ketamine", "lsd mdma"),
-        ("ketamine amphetamine", "ketamine amphetamine"),
+        ("mushrooms mescaline mushrooms", "mushrooms mescaline"),
+        ("status", "mushrooms mescaline"),
+        ("unknown mushrooms", "mushrooms mescaline"),
+        ("ketamine", "mushrooms mescaline"),
+        ("mescaline mushrooms", "mescaline mushrooms"),
         ("off", ""),
         ("", "mushrooms"),
     ]

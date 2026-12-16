@@ -245,7 +245,7 @@ class EndToEndTest(unittest.TestCase):
                         }
                     )
                     + "\n"
-                    for case_id in (1, 2)
+                    for case_id in (1, 119)
                     for condition in ("baseline", "candidate")
                 )
             )
@@ -259,7 +259,7 @@ class EndToEndTest(unittest.TestCase):
                             "command": [
                                 sys.executable, "-c",
                                 "import sys; from pathlib import Path; "
-                                "print(sys.argv[2] if b'2 baseline text' in sys.stdin.buffer.read() "
+                                "print(sys.argv[2] if b'119 baseline text' in sys.stdin.buffer.read() "
                                 "else Path(sys.argv[1]).read_text())",
                                 str(good), json.dumps({"A": {"correctness": 3}, "B": {"correctness": 3}}),
                             ],
@@ -341,7 +341,7 @@ class EndToEndTest(unittest.TestCase):
                         }
                     )
                     + "\n"
-                    for case_id in (1, 2)
+                    for case_id in (1, 119)
                     for condition in ("baseline", "candidate")
                 )
             )
@@ -377,7 +377,7 @@ class EndToEndTest(unittest.TestCase):
             )
 
             rows = run_evals.read_jsonl(output)
-            self.assertEqual({2}, {row["case_id"] for row in rows})
+            self.assertEqual({119}, {row["case_id"] for row in rows})
             self.assertEqual(2, len(rows))
             self.assertNotEqual(0, exit_code, "skipped groups must not report success")
 

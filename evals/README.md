@@ -1,10 +1,10 @@
 # Compare answers
 
-Read the [blind comparison](RESULTS.md) or inspect the [exact inputs, answers and judgments](https://github.com/paulodearaujo/candyman/blob/911f88d1eda0aeadc9be0b7e3cd7eb23851f6412/evals/ab/final.jsonl). That experiment used stateless OMP model calls and two presentation orders. The portable runner below uses Claude Code and the [weighted rubric](rubric.md) from i-have-adhd. It runs a new comparison, not a replay of those votes.
+Read the [release results](RESULTS.md). The portable runner below uses Claude Code and the [weighted rubric](rubric.md) from i-have-adhd. It runs a new text comparison; it does not replay the release judgments or render interfaces.
 
 ## One case catalog
 
-[evals.json](evals.json) contains every task. Use the same runner for a single mode or a combination. IDs 1–10 cover the original pilot (6 was retired), 11–18 cover writing and problem-solving with mushrooms, and 101–118 add new tasks for every mode and tested combination. These last tasks have now been seen; use fresh ones for the next blind evaluation.
+[evals.json](evals.json) contains sample tasks for each mode and for the two-mode mix. The case IDs are stable; gaps are intentional. Use fresh tasks for an independent blind evaluation.
 
 ## Inspect without spending money
 
