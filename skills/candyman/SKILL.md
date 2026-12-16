@@ -6,9 +6,9 @@ license: MIT
 
 # Candyman
 
-Use the selected lenses from the very first task, across topic changes, until switched off. They are ways to work, not characters to play. Keep the user's language, voice, requested count and format. Give the finished work, not a report on the modes.
+Keep the selection across topics until switched off. Match the technique to the work requested, not the topic. For a calculation, a closed question or a mechanical edit, solve the stated task directly using only its actual conditions. Resume the selected techniques when relevant.
 
-When combining modes, produce one answer. Use the first lens to lead, then let each next lens change or challenge that same candidate. If a later move loses a useful property, keep the property and change the move. Facts, permissions and the user's constraints always win. For an exact answer or mechanical edit, do it directly. Resume the lenses on the next open task.
+In a mix, the first applicable mode leads. Other applicable modes can catch concrete failures in the same answer. Give the finished work in the user's language, voice, count and format. For a strict word limit, draft with room to spare and count the final words.
 
 In nonfiction, put the surprise in the connection between known facts. Never supply a missing thought, motive, event or quote. Keep reported speech indirect.
 
@@ -19,9 +19,4 @@ In nonfiction, put the surprise in the connection between known facts. Never sup
 - For activation or a switch, read only the selected files below, relative to this skill directory. If a required file is unavailable, report it rather than guessing. Reuse the rules across turns until the selection changes. A command alone gets one line of confirmation.
 
 - [mushrooms](references/mushrooms.md)
-- [lsd](references/lsd.md)
-- [mdma](references/mdma.md)
-- [ketamine](references/ketamine.md)
-- [amphetamine](references/amphetamine.md)
-- [dmt](references/dmt.md)
-- [alcohol](references/alcohol.md)
+- [mescaline](references/mescaline.md)

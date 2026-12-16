@@ -2,6 +2,7 @@ export type ContextMessageMarker = Readonly<{
   type?: string;
   role?: string;
   customType?: string;
+  content?: unknown;
 }>;
 
 type CompatibleSessionManager = {
@@ -42,24 +43,38 @@ export async function contextMessages(
   return [];
 }
 
-export function latestMarkerIsActive(
-  messages: readonly ContextMessageMarker[],
+function isMarker(
+  message: ContextMessageMarker,
   activeType: string,
   disabledType: string,
 ): boolean {
-  let active = false;
+  return (
+    (message.role === "custom" || message.type === "custom_message") &&
+    (message.customType === activeType || message.customType === disabledType)
+  );
+}
 
-  for (const message of messages) {
-    if (message.role !== "custom" && message.type !== "custom_message") {
-      continue;
-    }
+export function newestMarker<T extends ContextMessageMarker>(
+  messages: readonly T[],
+  activeType: string,
+  disabledType: string,
+): T | undefined {
+  return messages.findLast(message => isMarker(message, activeType, disabledType));
+}
 
-    if (message.customType === activeType) {
-      active = true;
-    } else if (message.customType === disabledType) {
-      active = false;
-    }
+/**
+ * Drops every rules/disabled marker except the newest, keeping all other
+ * messages in order. Returns `messages` itself when nothing is superseded.
+ */
+export function withoutSupersededMarkers<T extends ContextMessageMarker>(
+  messages: T[],
+  activeType: string,
+  disabledType: string,
+): T[] {
+  const marks = (message: T) => isMarker(message, activeType, disabledType);
+  const newest = messages.findLastIndex(marks);
+  if (messages.findIndex(marks) === newest) {
+    return messages;
   }
-
-  return active;
+  return messages.filter((message, index) => index === newest || !marks(message));
 }

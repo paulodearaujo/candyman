@@ -8,7 +8,8 @@ import {
 } from "@earendil-works/pi-coding-agent";
 import {
   contextMessages,
-  latestMarkerIsActive,
+  newestMarker,
+  withoutSupersededMarkers,
 } from "./context-compat";
 
 const EXTENSION_DIR = dirname(fileURLToPath(import.meta.url));
@@ -85,28 +86,18 @@ async function getSavedState(ctx: ExtensionContext): Promise<string | undefined>
   if (last?.type === "custom") return (last.data as { selection: string }).selection;
 }
 
-/**
- * Whether the rules are still live in the context the model actually receives.
- *
- * Only the newest marker counts: a later "disabled" notice cancels an earlier
- * ruleset, and compaction drops summarized entries so the ruleset has to be
- * injected again.
- */
-async function rulesAreInContext(ctx: ExtensionContext): Promise<boolean> {
-  return latestMarkerIsActive(
-    await contextMessages(ctx.sessionManager),
-    RULES_MESSAGE_TYPE,
-    DISABLED_MESSAGE_TYPE,
-  );
-}
-
-export default function candymanExtension(pi: ExtensionAPI) {
+function loadGuide() {
   const guide = loadRules();
   const common = guide.split("## Session controls", 1)[0];
   const modes = new Map<string, string>();
   for (const [, name, file] of guide.matchAll(/\[([a-z]+)\]\((references\/\1\.md)\)/g)) {
     modes.set(name, join(dirname(SKILL_PATH), file));
   }
+  return { common, modes };
+}
+
+export default function candymanExtension(pi: ExtensionAPI) {
+  let { common, modes } = loadGuide();
 
   function readMode(name: string): string {
     const file = modes.get(name);
@@ -134,24 +125,32 @@ export default function candymanExtension(pi: ExtensionAPI) {
   /**
    * Keep the conversation in sync with the current mode, the way the Claude Code
    * SessionStart hook does: inject the ruleset once, never per request.
+   *
+   * Only the newest marker in the model's context counts. A later "disabled"
+   * notice cancels an earlier ruleset, compaction can drop it, and an update can
+   * change the rules text, so anything but an identical ruleset is reinjected.
    */
   const syncContext = async (ctx: ExtensionContext, next = selection): Promise<void> => {
-    const injected = await rulesAreInContext(ctx);
+    const newest = newestMarker(
+      await contextMessages(ctx.sessionManager),
+      RULES_MESSAGE_TYPE,
+      DISABLED_MESSAGE_TYPE,
+    );
+    const active = newest?.customType === RULES_MESSAGE_TYPE;
 
-    if (next && (next !== selection || !injected)) {
+    if (next) {
       const rules = next.split(" ").map(readMode).join("\n\n");
-      pi.sendMessage(
-        {
-          customType: RULES_MESSAGE_TYPE,
-          content: `CANDYMAN MODE ACTIVE: ${next}. Replace any previous selection.\n\n${common}${rules}`,
-          display: false,
-        },
-        { triggerTurn: false },
-      );
+      const content = `CANDYMAN MODE ACTIVE: ${next}. Replace any previous selection.\n\n${common}${rules}`;
+      if (!active || newest.content !== content) {
+        pi.sendMessage(
+          { customType: RULES_MESSAGE_TYPE, content, display: false },
+          { triggerTurn: false },
+        );
+      }
       return;
     }
 
-    if (!next && injected) {
+    if (active) {
       pi.sendMessage(
         {
           customType: DISABLED_MESSAGE_TYPE,
@@ -164,6 +163,7 @@ export default function candymanExtension(pi: ExtensionAPI) {
   };
 
   const restoreState = async (ctx: ExtensionContext): Promise<void> => {
+    ({ common, modes } = loadGuide());
     const savedState = await getSavedState(ctx);
     const enabledByDefault =
       pi.getFlag("candyman") === true ||
@@ -238,5 +238,15 @@ export default function candymanExtension(pi: ExtensionAPI) {
   });
   pi.on("session_compact", async (_event, ctx) => {
     await syncContext(ctx);
+  });
+  // Switching or turning off leaves older markers in the session; the model
+  // should only see the newest one. Session history itself stays untouched.
+  pi.on("context", event => {
+    const messages = withoutSupersededMarkers(
+      event.messages,
+      RULES_MESSAGE_TYPE,
+      DISABLED_MESSAGE_TYPE,
+    );
+    if (messages !== event.messages) return { messages };
   });
 }

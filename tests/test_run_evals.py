@@ -178,8 +178,8 @@ class ScoreTest(unittest.TestCase):
     def test_conditions_judged_on_different_cases_are_rejected(self):
         rows = [
             _score_row(1, "baseline", 2),
-            _score_row(2, "baseline", 2),
-            _score_row(3, "candidate", 5),
+            _score_row(119, "baseline", 2),
+            _score_row(120, "candidate", 5),
         ]
 
         with self.assertRaisesRegex(ValueError, "not judged on the same rows"):
@@ -205,10 +205,10 @@ class UsageTest(unittest.TestCase):
                 "cache_read_input_tokens": 10,
                 "output_tokens": 80,
             }),
-            _usage_row(2, "baseline", "abcdef", 0.5, {"input_tokens": 50, "output_tokens": 20}),
+            _usage_row(119, "baseline", "abcdef", 0.5, {"input_tokens": 50, "output_tokens": 20}),
             _usage_row(1, "candidate", "abcd", 0.6,
                        {"input_tokens": 110, "cached_input_tokens": 10, "output_tokens": 40}),
-            _usage_row(2, "candidate", "wxyz", 0.3, {"input_tokens": 40, "output_tokens": 10}),
+            _usage_row(119, "candidate", "wxyz", 0.3, {"input_tokens": 40, "output_tokens": 10}),
         ]
 
         summary = run_evals.summarize_usage(rows)
@@ -235,7 +235,7 @@ class UsageTest(unittest.TestCase):
     def test_usage_summary_rejects_unpaired_conditions(self):
         rows = [
             _usage_row(1, "baseline", "a", 0.1, {}),
-            _usage_row(2, "baseline", "b", 0.1, {}),
+            _usage_row(119, "baseline", "b", 0.1, {}),
             _usage_row(1, "candidate", "c", 0.1, {}),
         ]
 
@@ -291,7 +291,7 @@ class UsageTest(unittest.TestCase):
 
     def test_usage_rejects_overflowing_cost_total(self):
         rows = [_usage_row(case, condition, "ok", 1e308, {})
-                for case in (1, 2) for condition in run_evals.CONDITIONS]
+                for case in (1, 119) for condition in run_evals.CONDITIONS]
         with self.assertRaisesRegex(ValueError, "cost total is not finite"):
             run_evals.summarize_usage(rows)
 

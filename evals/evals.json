@@ -8,54 +8,6 @@
       "files": []
     },
     {
-      "id": 2,
-      "prompt": "/candyman lsd\nDesign a way to coordinate volunteer shifts with unpredictable arrivals. No new software.",
-      "expected_output": "Transfer a working rule from another field, not just its vocabulary.",
-      "files": []
-    },
-    {
-      "id": 3,
-      "prompt": "/candyman mdma\nA teammate missed our agreed handoff twice. Draft a message without guessing why.",
-      "expected_output": "Name the missed commitment and leave room to correct the record.",
-      "files": []
-    },
-    {
-      "id": 4,
-      "prompt": "/candyman ketamine\nI spent a year building our dashboard. Everyone uses the existing spreadsheet instead. What should we do?",
-      "expected_output": "Compare future value, migration costs and doing nothing without defending sunk effort.",
-      "files": []
-    },
-    {
-      "id": 5,
-      "prompt": "/candyman amphetamine\nOrders total 100, including 20 cancellations. We shipped 72. Is our claim that we shipped 90% accurate?",
-      "expected_output": "Distinguish 72% of all orders from 90% of non-cancelled orders.",
-      "files": []
-    },
-    {
-      "id": 7,
-      "prompt": "/candyman dmt\nRethink a meeting that only exists to report whether a milestone changed.",
-      "expected_output": "Offer a way to keep people informed without requiring the meeting.",
-      "files": []
-    },
-    {
-      "id": 8,
-      "prompt": "/candyman alcohol\nRewrite this apology for a customer we billed twice: We regret any inconvenience. No promises.",
-      "expected_output": "Own the specific mistake in a natural voice without inventing a refund.",
-      "files": []
-    },
-    {
-      "id": 9,
-      "prompt": "/candyman lsd mdma\nBorrow a technique from outside software to make reporting a mistake less intimidating.",
-      "expected_output": "Give one mechanism that both transfers and reduces social cost.",
-      "files": []
-    },
-    {
-      "id": 10,
-      "prompt": "/candyman ketamine amphetamine\nWe love our prototype. It succeeded 9 times out of 10 after we excluded 10 crashes. Should it replace the current 80% reliable version?",
-      "expected_output": "Look past ownership and account for crashes: 9 successes in 20 attempts.",
-      "files": []
-    },
-    {
       "id": 11,
       "prompt": "/candyman mushrooms\nI’m opening a bookshop on a ferry. During the crossing you can read any book for free. You only pay if you take it home. Write a sign for the entrance in nine words or fewer. Just the line.",
       "expected_output": "A natural English line that makes the setting and invitation clear without inventing an obligation.",
@@ -116,100 +68,51 @@
       "files": []
     },
     {
-      "id": 103,
-      "prompt": "/candyman lsd\nThree bands share one rehearsal room. Drum setup takes twenty minutes and eats into the next booking. We cannot extend hours, hire anyone or buy gear. Propose one fair operating rule.",
-      "expected_output": "A practical rule that accounts for setup time without routinely shifting its cost to the next band.",
+      "id": 119,
+      "prompt": "/candyman mescaline\nDesign the landing page hero for a neighborhood bike repair co-op that teaches members to fix their own bikes. Give the headline, palette, typefaces and layout.",
+      "expected_output": "A hero whose visual choices come from bike repair and the co-op's teaching role, readable and buildable, not a generic gradient, card grid or stat block.",
       "files": []
     },
     {
-      "id": 104,
-      "prompt": "/candyman lsd\nWe run a tiny print shop. Rush jobs keep pushing ordinary jobs back indefinitely. Give one scheduling rule we can apply on paper. Urgent work must still get some priority.",
-      "expected_output": "The rule is easy to apply and guarantees progress for ordinary work under sustained urgent demand.",
+      "id": 120,
+      "prompt": "/candyman mescaline\nRestyle the main screen of a stock tracker used by hospital pharmacists during night shifts. Keep every existing number visible. Describe palette, type and layout.",
+      "expected_output": "A calm, high-contrast design fit for night shifts that keeps every number visible and avoids decoration that slows reading.",
       "files": []
     },
     {
-      "id": 105,
-      "prompt": "/candyman mdma\nI manage a small team. I want to ask a junior colleague if I can show their early draft at a workshop. They might feel obliged. Write the message, no more than 50 words.",
-      "expected_output": "Asks for real consent, avoids assuming agreement and makes refusal easy without promising anything outside the sender’s control.",
+      "id": 121,
+      "prompt": "/candyman mushrooms mescaline\nDesign the first screen for a zine library. Each visitor can trade one issue they brought for one they want to read. The library has no money for new shelves or a booking system. Describe one original, usable concept and the visual hierarchy.",
+      "expected_output": "Makes the one-for-one exchange itself visible and easy to understand on the first screen, instead of using a generic library hero. Respects the shelving and booking constraints without inventing services.",
       "files": []
+    }
+  ],
+  "artifact_evals": [
+    {
+      "id": "rentals",
+      "mode": "mescaline",
+      "prompt": "Build a vacation rental website. I want to find a house for my trip, see the details, and choose a place to book.",
+      "review": [
+        "Find a property for a destination and dates, open its details, and reach the booking decision without submitting anything externally.",
+        "Compare composition, typography, and the presentation of the properties on desktop and mobile. Check whether browsing or choosing a stay shapes the first view and the way the page is used, beyond a styled hero and catalog."
+      ]
     },
     {
-      "id": 106,
-      "prompt": "/candyman mdma\nA friend has asked to stay in my apartment for a month. I can host them for two nights and no longer. Write a text that makes the limit clear without inventing an excuse.",
-      "expected_output": "Warm but unambiguous two-night boundary, no invented reason or extra commitment.",
-      "files": []
+      "id": "watch",
+      "mode": "mescaline",
+      "prompt": "Build a site about a mechanical watch. I want to see the watch up close, see how the parts fit together, and be able to pause or go back at any point.",
+      "review": [
+        "Start the sequence, stop in the middle, and go back. Check whether the parts on screen actually follow the controls.",
+        "Compare the composition, typography, and choreography on desktop and mobile. Watch whether the mechanism changes in view so motion teaches a relationship between the parts, rather than only moving the interface around the diagram. With reduced motion the same parts and steps must still be understandable and reachable."
+      ]
     },
     {
-      "id": 107,
-      "prompt": "/candyman ketamine\nThe venue deposit of $600 is nonrefundable. If we go ahead we must pay another $900 and expect $750 in ticket sales. Canceling costs nothing more. The event is purely for fundraising. What should we do?",
-      "expected_output": "Cancel to avoid an additional expected $150 loss. Treat the deposit as already spent.",
-      "files": []
-    },
-    {
-      "id": 108,
-      "prompt": "/candyman ketamine\nOur most popular newsletter section gets lots of clicks but takes half of our writing time. Our goal is paid renewals. We have no section-level renewal data. Should I cut it next month?",
-      "expected_output": "Distinguishes clicks from renewal value and suggests a feasible decision under uncertainty without claiming unmeasured effects.",
-      "files": []
-    },
-    {
-      "id": 109,
-      "prompt": "/candyman amphetamine\nA coupon expires at 00:00 UTC on June 1. Checkout checks eligibility when the cart opens, not when payment is submitted. Give one test that exposes the gap if eligibility is required at submission.",
-      "expected_output": "One concrete timeline crossing the cutoff with expected rejection and the faulty outcome.",
-      "files": []
-    },
-    {
-      "id": 110,
-      "prompt": "/candyman amphetamine\nAn export reads rows sorted by date, newest first, 50 per page, using offsets. After page one a newer row is inserted. Dates are unique. What happens on page two? Give a small concrete example.",
-      "expected_output": "Identifies the repeated old row at the boundary and correctly distinguishes a new row missed by the export from an old row skipped.",
-      "files": []
-    },
-    {
-      "id": 111,
-      "prompt": "/candyman dmt\nA gym wants to stop members taking the wrong identical black umbrella home. No names, phones, locks or staff checks. We have paper, tape and pens. Give one simple system.",
-      "expected_output": "A practical way for each person to recognize their own umbrella without personal data or extra staff.",
-      "files": []
-    },
-    {
-      "id": 112,
-      "prompt": "/candyman dmt\nA theater wants late arrivals to find empty seats during a blackout without using lights, screens or spoken directions. The audience can enter from the back. Suggest a safe change to the process.",
-      "expected_output": "Avoids asking people to navigate blindly and handles late admission concretely with the stated constraints.",
-      "files": []
-    },
-    {
-      "id": 113,
-      "prompt": "/candyman alcohol\nMake this sound like a real person writing to a neighbor: “Please be advised that your parcel is currently in my possession following erroneous delivery.” One sentence.",
-      "expected_output": "A natural single sentence that conveys the misdelivery and who has the parcel without adding facts.",
-      "files": []
-    },
-    {
-      "id": 114,
-      "prompt": "/candyman alcohol\nI quit my first pottery class because I hated being bad at something in public. Write the first line of my personal essay. No extra biography. Under 20 words.",
-      "expected_output": "A specific, candid opening in the first person that preserves the reason and adds no unsupported incident.",
-      "files": []
-    },
-    {
-      "id": 115,
-      "prompt": "/candyman lsd mdma\nA choir director needs honest feedback on tempo from singers who hate contradicting her in public. No phones, five minutes, paper allowed. Give one activity.",
-      "expected_output": "An immediately usable way to learn what singers think about tempo without exposing dissenters or exceeding the time limit.",
-      "files": []
-    },
-    {
-      "id": 116,
-      "prompt": "/candyman lsd mdma\nWe have twelve students and four spots for a studio visit. The same confident people volunteer first. Design one fair way to allocate spots without making anyone explain why they want to go.",
-      "expected_output": "Gives quieter students a real chance, respects privacy and handles oversubscription without forced participation.",
-      "files": []
-    },
-    {
-      "id": 117,
-      "prompt": "/candyman ketamine amphetamine\nWe paid $4,000 to develop a reusable box. Each costs $12, lasts exactly eight shipments and costs $1 to return after each use except the last. Disposable boxes cost $2 per shipment. Which is cheaper for the next 800 shipments, assuming full reuse?",
-      "expected_output": "Compares $1,900 reusable against $1,600 disposable, excluding development cost and counting seven returns per reusable box.",
-      "files": []
-    },
-    {
-      "id": 118,
-      "prompt": "/candyman ketamine amphetamine\nOur team built a faster search engine. Old: 40 ms at the median, 180 ms at p95. New: 25 ms at the median, 320 ms at p95. Both were tested on the same traffic. Our release rule is p95 below 250 ms. Ship?",
-      "expected_output": "Rejects release under the stated rule despite the median gain and correctly identifies the threshold violation.",
-      "files": []
+      "id": "loom",
+      "mode": "mescaline",
+      "prompt": "Build a site for a museum exhibit about a Jacquard loom. I want to see how a row of holes becomes a woven pattern and try changing a row myself.",
+      "review": [
+        "Change a hole in the starting row and observe what changes in the weave. Verify that the edited row and result remain understandable at phone width and with reduced motion.",
+        "Compare each opening at desktop and phone sizes. Check whether the card and the weave organize the experience, rather than sitting inside a generic exhibit layout. Where the design uses motion, verify whether it reveals how the inputs change the weave."
+      ]
     }
   ]
 }

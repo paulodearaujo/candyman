@@ -1,10 +1,10 @@
-# Compare answers
+# Evaluate Candyman
 
-Read the [blind comparison](RESULTS.md) or inspect the [exact inputs, answers and judgments](https://github.com/paulodearaujo/candyman/blob/911f88d1eda0aeadc9be0b7e3cd7eb23851f6412/evals/ab/final.jsonl). That experiment used stateless OMP model calls and two presentation orders. The portable runner below uses Claude Code and the [weighted rubric](rubric.md) from i-have-adhd. It runs a new comparison, not a replay of those votes.
+Read the [release results](RESULTS.md) for the recorded release comparisons. Use the text runner for response quality and the artifact protocol below when the answer is a working site.
 
-## One case catalog
+## Text cases
 
-[evals.json](evals.json) contains every task. Use the same runner for a single mode or a combination. IDs 1–10 cover the original pilot (6 was retired), 11–18 cover writing and problem-solving with mushrooms, and 101–118 cover two new tasks per mode and per tested combination. These last tasks have now been seen; use fresh ones for the next blind evaluation.
+[evals.json](evals.json) contains sample tasks for each mode and for the two-mode mix. The case IDs are stable; gaps are intentional. Use fresh tasks for an independent blind evaluation.
 
 ## Inspect without spending money
 
@@ -35,3 +35,11 @@ python3 scripts/run_evals.py measure "$out/responses.jsonl"
 Remove `--case 1` for the full catalog. Reuse the output files to resume the same experiment. Use a new directory after changing a model, prompt or reference. For a stable model version, pin the `--model` value in the [runner config](runners.example.json) instead of using the moving `sonnet` alias.
 
 Every generation and judgment starts in a fresh temporary directory with a temporary home and Claude config. Only `PATH`, `LANG`, `SYSTEMROOT` and `ANTHROPIC_API_KEY` can pass through from the parent. The provided runner disables tools, MCP servers, slash commands and session persistence. This isolates agent context, not the operating system. A custom runner can change these guarantees. To check actual session switching rather than answer quality, run `python3 scripts/check_pi_extension.py --runtime omp`.
+
+## Browser artifact cases
+
+Pick a case from `artifact_evals` in [evals.json](evals.json). The text runner does not run these cases.
+
+1. **Generate a fresh with-skill/no-skill pair.** Start two coding agents with the same model, reasoning effort, tools, and time allowance. Give each the exact `prompt` and a separate output directory. Ask both to save a browser entry point at `index.html` and keep any local assets with it. The candidate receives the case's Candyman mode; the baseline receives no design skill. Neither sees `review`, supplied references, or the other output. Give both network, file and terminal tools, and access to a disposable browser so they can research and inspect their own work. Comparisons between revisions supplement this pair, not replace it. Regenerate both arms if the brief, model, effort, or tools change.
+2. **Review the sites blind.** Give a separate judge the raw directories under neutral labels, the original brief, and `review`. The judge opens each page in a fresh browser session and performs the task on both before scoring. It checks desktop and mobile, plus reduced motion where called for. It records what changed on screen, failures and supporting captures. Source code, generator notes, and stills alone do not establish that a control or animation works. Never use a personal browser profile or submit a real booking.
+3. **Apply separate gates before comparing.** Mark each site pass, fail, or unverified for task completion, task-specific composition, visual direction and finish, and scene-level motion where it matters. Check the arrangement independently of decor, then judge the actual type, color fields, materials, imagery, framing and rhythm on their own. Compare finished views across unrelated briefs when available: if they repeat the same visual language without a shared design-system requirement, fail visual direction even if their interactions differ. Motion must visibly change the subject or space; control feedback and stills alone do not prove it. Both sites can fail. Report preference separately and unblind only after the verdict. Keep raw sites, traces, judging notes and evidence under `evals/results/` or `candyman-workspace/`; reserve `RESULTS.md` for release findings.
