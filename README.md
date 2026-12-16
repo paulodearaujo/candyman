@@ -24,15 +24,15 @@ Start a new session. Send `/candyman`, then your task. For the full plugin, [cho
 
 | When you want to… | Order | What it does |
 | --- | --- | --- |
-| Escape a generic answer | [mushrooms](skills/candyman/references/mushrooms.md) | Starts with the detail that makes this request different. |
-| Steal a good idea from another field | [lsd](skills/candyman/references/lsd.md) | Borrows a working mechanism, not just a metaphor. |
-| Say the hard thing | [mdma](skills/candyman/references/mdma.md) | Keeps the point clear and gives the other person room to disagree. |
-| Decide whether to scrap a year of work | [ketamine](skills/candyman/references/ketamine.md) | Compares what happens next without defending past effort. |
-| Catch a misleading number | [amphetamine](skills/candyman/references/amphetamine.md) | Follows one detail through every handoff. |
-| Rethink the whole product | [dmt](skills/candyman/references/dmt.md) | Removes the central object, then brings the constraints back. |
-| Sound like yourself again | [alcohol](skills/candyman/references/alcohol.md) | Cuts the corporate polish from a draft. |
+| Find a hook for a post, lesson or product | [mushrooms](skills/candyman/references/mushrooms.md) | Imagines a slightly different client and spots the pitch that could go to either one. |
+| Share scarce time, equipment or attention | [lsd](skills/candyman/references/lsd.md) | Borrows a handoff rule from another field and checks whether it works at peak demand. |
+| Set a boundary or give difficult feedback | [mdma](skills/candyman/references/mdma.md) | Writes for someone who may have a good reason and someone who may hear a loophole. |
+| Choose between options with incomplete evidence | [ketamine](skills/candyman/references/ketamine.md) | Finds what would reverse the choice and how to check it cheaply. |
+| Debug code or audit a calculation | [amphetamine](skills/candyman/references/amphetamine.md) | Checks a small example against the requirement, then challenges the diagnosis with a nearby case. |
+| Redesign a process without a key resource | [dmt](skills/candyman/references/dmt.md) | Looks for an existing action that could do the missing job. |
+| Turn rough notes into a personal draft | [alcohol](skills/candyman/references/alcohol.md) | Keeps the words a stranger telling the same story would never use. |
 
-The names are shorthand for reasoning and writing strategies. No intoxication roleplay.
+The names describe ways of working. A mode stays selected when you change topics, but it sits out unrelated tasks and exact answers.
 
 ## Mix your own
 
@@ -48,7 +48,7 @@ Ask how to make reporting a mistake less intimidating. In [our test](evals/RESUL
 | `/candyman dmt ketamine` | Imagine the service without an app, then decide whether that would actually help. |
 | `/candyman alcohol mdma` | Write a direct apology, then check it from the recipient’s side. |
 
-The first mode leads. Each additional mode challenges or changes the same answer. A new selection replaces the old one. Repeated names count once. A typo leaves the selection intact.
+The first relevant mode leads. Other relevant modes check the same answer. A new selection replaces the old one. Repeated names count once. A typo leaves the selection intact.
 
 **Controls:** `/candyman` starts mushrooms. `/candyman status` shows the selection. `/candyman off` or “normal mode” stops it. Changing the topic doesn’t.
 
@@ -57,7 +57,9 @@ The first mode leads. Each additional mode challenges or changes the same answer
 <details>
 <summary><strong>OMP or Pi</strong></summary>
 
-From a local checkout, run `omp -e .` or `pi -e .` to try it. For a persistent installation from the checkout, use `omp install .` or `pi install .`. Use `--candyman` to start enabled. The extension saves your selection per session and injects only selected sections when needed. Switching does not erase earlier conversation history.
+From a local checkout, run `omp -e .` or `pi -e .` to try it. For a persistent installation from the checkout, use `omp install .` or `pi install .`. Use `--candyman` to start enabled.
+
+Each session saves its own selection. When you switch modes, the extension removes earlier Candyman rule messages from the model's input without deleting your conversation. Resuming a session refreshes the selected rules if the files have changed.
 
 </details>
 

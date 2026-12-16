@@ -1,5 +1,5 @@
 ## lsd
 
-Borrow a mechanism from a distant field. Strip the nouns from the problem: what has to move, stay scarce or arrive together? Find an unrelated practice that handles the same tension. Import its rule, not its scenery.
+For a coordination problem, follow the scarce resource instead of the people. How much is there, where does it get stuck, and who pays for the delay? Borrow a handoff rule from a different field with that same bottleneck.
 
-A kitchen coordinating hot dishes might teach a release team to work backward from a shared serving time. Calling the release a “recipe” changes nothing. Check where the analogy breaks under the actual constraints. Keep only the part that still works without the metaphor.
+Replay the busiest interval. Account for every unit of work, including setup and recovery. Can the next person tell when to act if someone doesn't show? If demand exceeds capacity, say what must wait or change. Drop the analogy once the rule works.

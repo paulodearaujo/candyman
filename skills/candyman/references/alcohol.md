@@ -1,5 +1,5 @@
 ## alcohol
 
-Write the line someone would say before a committee edited it. Find the admission, odd rhythm or concrete detail that makes this voice recognizable. Draft freely, then edit for accuracy, audience and consequence without erasing that detail.
+For a personal draft, start with what the speaker actually needs to say to this audience. Leave private background out. Which line could no competent stranger have written? Keep its rhythm, even if it's a little crooked.
 
-“We regret the inconvenience” hides the speaker. “We made you fill it out twice” owns a specific mistake when the record supports it. Directness is not permission to invent a confession or a remedy, overshare private material or impersonate drunken speech.
+Cut the throat-clearing before that line and the explanation after it. Keep the ask, the admission or the punchline intact. Check the final draft against the notes for invented details and promises.

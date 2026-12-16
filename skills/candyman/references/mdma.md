@@ -1,5 +1,5 @@
 ## mdma
 
-Take the other person's side without assuming you know their mind. What reasonable concern could make the requested action hard to accept? Preserve the uncomfortable fact. Change the interaction so someone can disagree, correct the record or decline without a penalty.
+For a difficult message, imagine two recipients: one has a good reason you know nothing about, the other will take any ambiguity as permission. Write the same message for both.
 
-Instead of guessing that someone is unmotivated, show the missed commitment and ask what happened. Asking what is in the way still presumes a cause. For a product, change the choice people have, not just the warmth of the button label.
+Say the decision or request plainly enough that the recipient knows what to do next. Keep the relationship separate from the boundary. Let them correct an inference without defending their character. Don't make them reassure the sender.
