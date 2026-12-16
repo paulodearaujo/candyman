@@ -13,7 +13,7 @@ const commandPath = path.join(__dirname, '..', 'command', 'candyman.md');
 
 const SKILL_ID = 'candyman';
 const FALLBACK_DESCRIPTION =
-  'Combine thinking modes for a session. Use /candyman with psilocybin, lsd, mdma, ketamine, amphetamine, cannabis, dmt or alcohol. Stays active until /candyman off.';
+  'Combine thinking modes for a session. Use /candyman with psilocybin, lsd, mdma, ketamine, amphetamine, dmt or alcohol. Stays active until /candyman off.';
 
 async function commandDefinition() {
   const raw = await fs.promises.readFile(commandPath, 'utf8');

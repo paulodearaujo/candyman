@@ -171,8 +171,13 @@ export default function candymanExtension(pi: ExtensionAPI) {
       existsSync(alwaysOnFlag);
 
     selection = savedState ?? (enabledByDefault ? DEFAULT_MODE : "");
+    const current = selection.split(" ").filter(name => modes.has(name)).join(" ");
+    await syncContext(ctx, current);
+    if (current !== selection) {
+      await pi.appendEntry(STATE_ENTRY_TYPE, { selection: current });
+      selection = current;
+    }
     updateStatus(ctx);
-    await syncContext(ctx);
   };
 
   const select = async (args: string, ctx: ExtensionContext): Promise<void> => {

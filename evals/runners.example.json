@@ -1,0 +1,26 @@
+{
+  "claude": {
+    "command": [
+      "claude",
+      "--bare",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "{\"mcpServers\":{}}",
+      "--disable-slash-commands",
+      "--print",
+      "--output-format",
+      "json",
+      "--no-session-persistence",
+      "--setting-sources",
+      "",
+      "--model",
+      "sonnet",
+      "--system-prompt",
+      "Follow the request using only the supplied text.",
+      "--tools",
+      ""
+    ],
+    "response_format": "claude-json",
+    "budget_flag": "--max-budget-usd"
+  }
+}

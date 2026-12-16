@@ -54,7 +54,8 @@ try {
   // Only fire when the user has opted in.
   if (!fs.existsSync(flagPath)) process.exit(0);
 
-  const skillPath = path.join(scriptDir, "..", "skills", "candyman", "SKILL.md");
+  const skillDir = path.join(scriptDir, "..", "skills", "candyman");
+  const skillPath = path.join(skillDir, "SKILL.md");
   if (!fs.existsSync(skillPath)) process.exit(0);
 
   // Strip a leading YAML frontmatter block (--- ... --- at the very top of file).
@@ -66,10 +67,13 @@ try {
     )
     .replace(/(?:\r?\n)+$/, "");
 
+  // The native realpath also expands Windows 8.3 short names (RUNNER~1), like
+  // the sh (cygpath -l) and PowerShell (GetFullPath) hooks, so every runtime
+  // reports the same canonical directory.
   const text =
     "CANDYMAN MODE ACTIVE (always-on). The ruleset below applies to every response. " +
     '"stop candyman mode" turns it off for this session; ' +
-    `delete ${flagPath} to turn always-on off for good. Skill directory: ${path.dirname(skillPath)}\n\n${body}\n`;
+    `delete ${flagPath} to turn always-on off for good. Skill directory: ${fs.realpathSync.native(skillDir)}\n\n${body}\n`;
 
   // Copilot only consumes a JSON object with additionalContext from a
   // sessionStart hook and ignores plain stdout; Claude Code and Codex take the

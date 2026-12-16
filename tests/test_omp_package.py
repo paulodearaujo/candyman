@@ -29,7 +29,7 @@ class OmpPackageTest(unittest.TestCase):
     def test_each_mode_is_a_separate_reference(self):
         folder = ROOT / "skills" / "candyman"
         guide = (folder / "SKILL.md").read_text(encoding="utf8")
-        for mode in "psilocybin lsd mdma ketamine amphetamine cannabis dmt alcohol".split():
+        for mode in "psilocybin lsd mdma ketamine amphetamine dmt alcohol".split():
             reference = f"references/{mode}.md"
             self.assertIn(f"[{mode}]({reference})", guide)
             rules = (folder / reference).read_text(encoding="utf8").strip()

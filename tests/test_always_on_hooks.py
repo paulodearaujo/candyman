@@ -372,6 +372,21 @@ class AlwaysOnHookTest(unittest.TestCase):
 
         self.assertEqual(1, len(set(outputs.values())))
 
+    def test_runtimes_report_the_real_skill_directory(self):
+        # The model reads skill references from this directory, so it must be
+        # the canonical location: symlinks resolved and Windows 8.3 short names
+        # (RUNNER~1 on GitHub runners) expanded.
+        (self.config_dir / ".candyman-always").touch()
+        skill_dir = os.path.realpath(self.plugin_root / "skills" / "candyman")
+        expected = self.normalize(f"Skill directory: {skill_dir}\n\n")
+
+        for name, command in self.runtimes():
+            with self.subTest(runtime=name):
+                result = self.run_hook(command)
+                self.assertEqual(0, result.returncode)
+                self.assertEqual("", result.stderr)
+                self.assertIn(expected, self.normalize(result.stdout))
+
 
 if __name__ == "__main__":
     unittest.main()

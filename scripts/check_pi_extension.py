@@ -204,7 +204,7 @@ def latest_enabled(entries_response: dict[str, Any]) -> bool:
 
 def check_modes(client: RpcClient) -> None:
     """Check the instructions delivered to the real agent without a model call."""
-    names = "psilocybin lsd mdma ketamine amphetamine cannabis dmt alcohol".split()
+    names = "psilocybin lsd mdma ketamine amphetamine dmt alcohol".split()
     cases = [(name, name) for name in names] + [
         ("lsd mdma lsd", "lsd mdma"),
         ("status", "lsd mdma"),

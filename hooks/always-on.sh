@@ -50,8 +50,10 @@ body=$(awk '
 ' "$skill_path" "$skill_path") || exit 0
 
 skill_dir=$(cd "$(dirname "$skill_path")" && pwd -P) || exit 0
+# -l expands Windows 8.3 short names (RUNNER~1) to match the Node and
+# PowerShell hooks.
 if command -v cygpath >/dev/null 2>&1; then
-  skill_dir=$(cygpath -m "$skill_dir")
+  skill_dir=$(cygpath -m -l "$skill_dir")
 fi
 
 printf 'CANDYMAN MODE ACTIVE (always-on). The ruleset below applies to every response. "stop candyman mode" turns it off for this session; delete %s to turn always-on off for good. Skill directory: %s\n\n%s\n' \

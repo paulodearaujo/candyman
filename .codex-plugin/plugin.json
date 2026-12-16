@@ -1,7 +1,7 @@
 {
   "name": "candyman",
   "version": "1.0.0",
-  "description": "Choose and combine eight thinking modes for the session. Use /candyman lsd mdma, /candyman status or /candyman off.",
+  "description": "Choose and combine thinking modes for the session. Use /candyman lsd mdma, /candyman status or /candyman off.",
   "author": {
     "name": "paulodearaujo"
   },
@@ -18,7 +18,7 @@
   "interface": {
     "displayName": "Candyman",
     "shortDescription": "Combine thinking modes for a session",
-    "longDescription": "Choose and combine eight thinking modes for the session. Use /candyman lsd mdma, /candyman status or /candyman off.",
+    "longDescription": "Choose and combine thinking modes for the session. Use /candyman lsd mdma, /candyman status or /candyman off.",
     "developerName": "paulodearaujo",
     "category": "Productivity",
     "capabilities": [
