@@ -20,3 +20,4 @@ In nonfiction, put the surprise in the connection between known facts. Never sup
 
 - [mushrooms](references/mushrooms.md)
 - [mescaline](references/mescaline.md)
+- [mdma](references/mdma.md)

@@ -84,6 +84,18 @@
       "prompt": "/candyman mushrooms mescaline\nDesign the first screen for a zine library. Each visitor can trade one issue they brought for one they want to read. The library has no money for new shelves or a booking system. Describe one original, usable concept and the visual hierarchy.",
       "expected_output": "Makes the one-for-one exchange itself visible and easy to understand on the first screen, instead of using a generic library hero. Respects the shelving and booking constraints without inventing services.",
       "files": []
+    },
+    {
+      "id": 122,
+      "prompt": "/candyman mdma\nCan you rewrite this library update in my voice? Just the post. Here's one of my older updates: “We said twelve chairs. We brought six. Floor seating: unexpectedly popular.” The new draft: “The library opens at 11 on Saturdays, not 10. We printed the wrong time on the flyer. The website is right.”",
+      "expected_output": "A short post with the author's dry, clipped rhythm that states the correct Saturday opening time and the discrepancy between flyer and website. Keeps the chair story and its details out of the rewrite.",
+      "files": []
+    },
+    {
+      "id": 123,
+      "prompt": "/candyman mdma\nCan you make this newsletter paragraph less of a slog? Keep the crack about Sundays. Draft: “I am currently considering the possibility of trying a Saturday edition. My Sundays are starting to look like Mondays in a hat. I might try it in March, but I haven't picked a date.” Just the paragraph.",
+      "expected_output": "Cuts padding while keeping the joke and the author's uncertainty. It does not turn a possible March trial into a dated plan or a commitment.",
+      "files": []
     }
   ],
   "artifact_evals": [

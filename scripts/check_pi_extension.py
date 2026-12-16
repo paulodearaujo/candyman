@@ -207,10 +207,11 @@ def check_modes(client: RpcClient) -> None:
     references = ROOT / "skills" / "candyman" / "references"
     names = sorted(path.stem for path in references.glob("*.md"))
     cases = [(name, name) for name in names] + [
-        ("mushrooms mescaline mushrooms", "mushrooms mescaline"),
-        ("status", "mushrooms mescaline"),
-        ("unknown mushrooms", "mushrooms mescaline"),
-        ("ketamine", "mushrooms mescaline"),
+        ("mdma mushrooms mdma mescaline", "mdma mushrooms mescaline"),
+        ("status", "mdma mushrooms mescaline"),
+        ("unknown mushrooms", "mdma mushrooms mescaline"),
+        ("alcohol mdma", "mdma mushrooms mescaline"),
+        ("ketamine", "mdma mushrooms mescaline"),
         ("mescaline mushrooms", "mescaline mushrooms"),
         ("off", ""),
         ("", "mushrooms"),
@@ -399,14 +400,26 @@ export default function (pi: ExtensionAPI) {
 
             toggled_on, toggle_on_events = client.request(
                 "toggle-on",
-                {"type": "prompt", "message": "/candyman"},
+                {"type": "prompt", "message": "/candyman mdma"},
             )
             assert toggled_on["success"] is True
-            assert any("CANDYMAN ON" in (text or "") for text in status_texts(toggle_on_events))
+            assert any("CANDYMAN ON: mdma" in (text or "") for text in status_texts(toggle_on_events))
 
             entries, _ = client.request("entries-toggled-on", {"type": "get_entries"})
             assert latest_enabled(entries) is True
             assert message_count(entries, "candyman-rules") == 2
+
+            reloaded, reload_events = client.request(
+                "reload-mdma",
+                {"type": "prompt", "message": "/reload-probe"},
+            )
+            assert reloaded["success"] is True
+            assert any("CANDYMAN ON: mdma" in (text or "") for text in status_texts(reload_events))
+
+            entries, _ = client.request("entries-mdma-restored", {"type": "get_entries"})
+            assert message_count(entries, "candyman-rules") == 2, (
+                "Reload injected another rules message for the restored selection"
+            )
 
             explicit_off, _ = client.request(
                 "explicit-off",

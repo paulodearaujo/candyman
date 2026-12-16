@@ -4,7 +4,7 @@ Read the [release results](RESULTS.md) for the recorded release comparisons. Use
 
 ## Text cases
 
-[evals.json](evals.json) contains sample tasks for each mode and for the two-mode mix. The case IDs are stable; gaps are intentional. Use fresh tasks for an independent blind evaluation.
+[evals.json](evals.json) contains sample tasks for each mode and a mixed-mode example. The case IDs are stable; gaps are intentional. Use fresh tasks for an independent blind evaluation.
 
 ## Inspect without spending money
 
@@ -35,6 +35,14 @@ python3 scripts/run_evals.py measure "$out/responses.jsonl"
 Remove `--case 1` for the full catalog. Reuse the output files to resume the same experiment. Use a new directory after changing a model, prompt or reference. For a stable model version, pin the `--model` value in the [runner config](runners.example.json) instead of using the moving `sonnet` alias.
 
 Every generation and judgment starts in a fresh temporary directory with a temporary home and Claude config. Only `PATH`, `LANG`, `SYSTEMROOT` and `ANTHROPIC_API_KEY` can pass through from the parent. The provided runner disables tools, MCP servers, slash commands and session persistence. This isolates agent context, not the operating system. A custom runner can change these guarantees. To check actual session switching rather than answer quality, run `python3 scripts/check_pi_extension.py --runtime omp`.
+
+## Compare text answers blind
+
+Use the paired responses from the text runner. The generic score above checks broad regressions; use a direct comparison to test whether a mode does its specific job.
+
+1. Freeze a set of fresh, realistic requests and decide what success looks like before reading any answers. For `mushrooms`, look for a feasible idea whose mechanism fits the brief. New wording on the same generic idea does not count. For `mdma`, include writing samples from the author, and judge voice separately from whether the rewrite preserves what the author actually said.
+2. Give two independent judges the exact request, the case criteria, and the candidate and baseline responses under neutral labels. Give each judge a fresh review with the order reversed. Each review records one preferred answer or an explicit tie, with a short reason. Neither review sees the other verdicts or knows which answer used the skill.
+3. Map the labels back to the candidate and control. Count each request once: four candidate preferences are a win, four baseline preferences a loss, and four explicit ties a tie. Report any mixture as disagreement and any missing verdict as unjudged. Report all five counts. Don't infer a tie or a win from the average scores.
 
 ## Browser artifact cases
 

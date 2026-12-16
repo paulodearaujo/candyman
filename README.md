@@ -6,7 +6,7 @@
 
 Use `mushrooms` when the first idea could belong to anyone. Try `mescaline` when the first screen could belong to any product.
 
-**Mescaline is a work in progress (WIP).** Its interface designs are still inconsistent. Review the rendered result and exercise the main interaction before shipping.
+**Mescaline and MDMA are works in progress (WIP).** For Mescaline, review the rendered result and try the main interaction before shipping. For MDMA, give it your draft and, if you have one, a short sample in your own voice.
 
 Pick a mode before your first question or switch halfway through a conversation.
 
@@ -21,7 +21,8 @@ Start a new session. Send `/candyman`, then your task. For the full plugin, [cho
 | When you want to… | Order | What it does |
 | --- | --- | --- |
 | Find a hook for a post, lesson or product | [mushrooms](skills/candyman/references/mushrooms.md) | Imagines a slightly different client and spots the pitch that could go to either one. |
-| Design an interface with a point of view | [mescaline](skills/candyman/references/mescaline.md) | Consults platform guidance, explores visual directions, and checks the result on its target platform. |
+| Design an interface with a point of view | [mescaline](skills/candyman/references/mescaline.md) (WIP) | Consults platform guidance, explores visual directions, and checks the result on its target platform. |
+| Rewrite a draft so it still sounds like you | [mdma](skills/candyman/references/mdma.md) (WIP) | Keeps the writer's rhythm and details while cutting filler. Start with `/candyman mdma`. |
 
 The names describe ways of working. A mode stays selected when you change topics, but it sits out unrelated tasks and exact answers.
 
@@ -37,7 +38,7 @@ The first relevant mode leads. Other relevant modes check the same answer. A new
 
 **Controls:** `/candyman` starts mushrooms. `/candyman status` shows the selection. `/candyman off` or “normal mode” stops it. Changing the topic doesn’t.
 
-**Upgrading from 1.x:** Candyman 2.0 accepts only `mushrooms` and `mescaline`. Pick one of these if your old selection is no longer available.
+**Upgrading from 1.x:** If your saved mode is no longer in the menu, pick an available one.
 
 ## Install
 
@@ -83,7 +84,7 @@ OpenCode and Copilot commands are in [the OpenCode plugin](.opencode/plugins/can
 
 ## Does it help?
 
-In a [blind comparison](evals/RESULTS.md), `mushrooms` won 8 of 20 brainstorming requests against no skill, lost 5, and tied 7. In the latest prerelease Mescaline browser evaluation, the no-skill control produced a working rental site; Mescaline's entry point referenced missing CSS and JavaScript. That result measures delivery, not the visual quality of two finished sites.
+In a [blind comparison](evals/RESULTS.md) on 20 brainstorming requests, `mushrooms` had 8 unanimous wins and 5 unanimous losses against no skill. There were no unanimous ties; judges or presentation orders disagreed on 7 requests. In the latest prerelease Mescaline browser evaluation, the no-skill control produced a working rental site; Mescaline's entry point referenced missing CSS and JavaScript. That result measures delivery, not the visual quality of two finished sites.
 
 [Run your own comparison](evals/README.md)
 
