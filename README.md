@@ -1,3 +1,4 @@
+<p align="center"><img src="logo.png" width="140" height="140" alt="Candyman in a purple fedora, holding a rainbow lollipop"></p>
 <h1 align="center">Candyman</h1>
 <p align="center"><strong>Your AI’s favorite dealer.</strong></p>
 <p align="center"><a href="#install">Install</a> · <a href="#menu">Menu</a> · <a href="#mix-your-own">Mix your own</a> · <a href="evals/RESULTS.md">Blind test</a></p>
