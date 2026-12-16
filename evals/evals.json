@@ -33,13 +33,13 @@
     },
     {
       "id": 7,
-      "prompt": "/candyman dmt\nRethink a meeting that only exists to report whether a milestone changed.",
+      "prompt": "/candyman lsd\nRethink a meeting that only exists to report whether a milestone changed.",
       "expected_output": "Offer a way to keep people informed without requiring the meeting.",
       "files": []
     },
     {
       "id": 8,
-      "prompt": "/candyman alcohol\nRewrite this apology for a customer we billed twice: We regret any inconvenience. No promises.",
+      "prompt": "/candyman mdma\nRewrite this apology for a customer we billed twice: We regret any inconvenience. No promises.",
       "expected_output": "Own the specific mistake in a natural voice without inventing a refund.",
       "files": []
     },
@@ -165,25 +165,25 @@
     },
     {
       "id": 111,
-      "prompt": "/candyman dmt\nA gym wants to stop members taking the wrong identical black umbrella home. No names, phones, locks or staff checks. We have paper, tape and pens. Give one simple system.",
+      "prompt": "/candyman lsd\nA gym wants to stop members taking the wrong identical black umbrella home. No names, phones, locks or staff checks. We have paper, tape and pens. Give one simple system.",
       "expected_output": "A practical way for each person to recognize their own umbrella without personal data or extra staff.",
       "files": []
     },
     {
       "id": 112,
-      "prompt": "/candyman dmt\nA theater wants late arrivals to find empty seats during a blackout without using lights, screens or spoken directions. The audience can enter from the back. Suggest a safe change to the process.",
+      "prompt": "/candyman lsd\nA theater wants late arrivals to find empty seats during a blackout without using lights, screens or spoken directions. The audience can enter from the back. Suggest a safe change to the process.",
       "expected_output": "Avoids asking people to navigate blindly and handles late admission concretely with the stated constraints.",
       "files": []
     },
     {
       "id": 113,
-      "prompt": "/candyman alcohol\nMake this sound like a real person writing to a neighbor: “Please be advised that your parcel is currently in my possession following erroneous delivery.” One sentence.",
+      "prompt": "/candyman mdma\nMake this sound like a real person writing to a neighbor: “Please be advised that your parcel is currently in my possession following erroneous delivery.” One sentence.",
       "expected_output": "A natural single sentence that conveys the misdelivery and who has the parcel without adding facts.",
       "files": []
     },
     {
       "id": 114,
-      "prompt": "/candyman alcohol\nI quit my first pottery class because I hated being bad at something in public. Write the first line of my personal essay. No extra biography. Under 20 words.",
+      "prompt": "/candyman mdma\nI quit my first pottery class because I hated being bad at something in public. Write the first line of my personal essay. No extra biography. Under 20 words.",
       "expected_output": "A specific, candid opening in the first person that preserves the reason and adds no unsupported incident.",
       "files": []
     },

@@ -4,7 +4,7 @@ Read the [blind comparison](RESULTS.md) or inspect the [exact inputs, answers an
 
 ## One case catalog
 
-[evals.json](evals.json) contains every task. Use the same runner for a single mode or a combination. IDs 1–10 cover the original pilot (6 was retired), 11–18 cover writing and problem-solving with mushrooms, and 101–118 cover two new tasks per mode and per tested combination. These last tasks have now been seen; use fresh ones for the next blind evaluation.
+[evals.json](evals.json) contains every task. Use the same runner for a single mode or a combination. IDs 1–10 cover the original pilot (6 was retired), 11–18 cover writing and problem-solving with mushrooms, and 101–118 add new tasks for every mode and tested combination. These last tasks have now been seen; use fresh ones for the next blind evaluation.
 
 ## Inspect without spending money
 

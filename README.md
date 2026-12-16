@@ -12,7 +12,7 @@
 
 [Same model, same request.](evals/RESULTS.md#case-1) One sounds like a hosting service. The other sounds like the person who wrote the essays.
 
-Candyman gives your agent seven ways to approach a task. Pick one before the first question or switch halfway through a conversation.
+Candyman gives your agent five ways to approach a task. Pick one before the first question or switch halfway through a conversation.
 
 ```sh
 npx skills add paulodearaujo/candyman --skill candyman
@@ -26,11 +26,9 @@ Start a new session. Send `/candyman`, then your task. For the full plugin, [cho
 | --- | --- | --- |
 | Find a hook for a post, lesson or product | [mushrooms](skills/candyman/references/mushrooms.md) | Imagines a slightly different client and spots the pitch that could go to either one. |
 | Share scarce time, equipment or attention | [lsd](skills/candyman/references/lsd.md) | Borrows a handoff rule from another field and checks whether it works at peak demand. |
-| Set a boundary or give difficult feedback | [mdma](skills/candyman/references/mdma.md) | Writes for someone who may have a good reason and someone who may hear a loophole. |
+| Write in your own voice, including hard messages | [mdma](skills/candyman/references/mdma.md) | Keeps the line a stranger would never write. For a hard message, writes for someone who may have a good reason and someone who may hear a loophole. |
 | Choose between options with incomplete evidence | [ketamine](skills/candyman/references/ketamine.md) | Finds what would reverse the choice and how to check it cheaply. |
 | Debug code or audit a calculation | [amphetamine](skills/candyman/references/amphetamine.md) | Checks a small example against the requirement, then challenges the diagnosis with a nearby case. |
-| Redesign a process without a key resource | [dmt](skills/candyman/references/dmt.md) | Looks for an existing action that could do the missing job. |
-| Turn rough notes into a personal draft | [alcohol](skills/candyman/references/alcohol.md) | Keeps the words a stranger telling the same story would never use. |
 
 The names describe ways of working. A mode stays selected when you change topics, but it sits out unrelated tasks and exact answers.
 
@@ -45,8 +43,8 @@ Ask how to make reporting a mistake less intimidating. In [our test](evals/RESUL
 | Try this | For this |
 | --- | --- |
 | `/candyman ketamine amphetamine` | Challenge a launch decision, then check which failures got left out of the numbers. |
-| `/candyman dmt ketamine` | Imagine the service without an app, then decide whether that would actually help. |
-| `/candyman alcohol mdma` | Write a direct apology, then check it from the recipient’s side. |
+| `/candyman mushrooms ketamine` | Find three ways to fill a dead weeknight, then pick the one worth testing first. |
+| `/candyman ketamine mdma` | Decide whether to drop a difficult client, then write the message. |
 
 The first relevant mode leads. Other relevant modes check the same answer. A new selection replaces the old one. Repeated names count once. A typo leaves the selection intact.
 

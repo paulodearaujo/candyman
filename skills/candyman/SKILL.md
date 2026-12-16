@@ -23,5 +23,3 @@ In nonfiction, put the surprise in the connection between known facts. Never sup
 - [mdma](references/mdma.md)
 - [ketamine](references/ketamine.md)
 - [amphetamine](references/amphetamine.md)
-- [dmt](references/dmt.md)
-- [alcohol](references/alcohol.md)
