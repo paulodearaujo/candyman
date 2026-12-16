@@ -84,7 +84,7 @@ OpenCode and Copilot commands are in [the OpenCode plugin](.opencode/plugins/can
 
 ## Does it help?
 
-In a [blind comparison](evals/RESULTS.md) on 20 brainstorming requests, `mushrooms` had 8 unanimous wins and 5 unanimous losses against no skill. There were no unanimous ties; judges or presentation orders disagreed on 7 requests. In the latest prerelease Mescaline browser evaluation, the no-skill control produced a working rental site; Mescaline's entry point referenced missing CSS and JavaScript. That result measures delivery, not the visual quality of two finished sites.
+A [blind comparison of the original 2.0 reference](evals/RESULTS.md) gave `mushrooms` 8 unanimous wins and 5 unanimous losses against no skill. There were no unanimous ties; judges or presentation orders disagreed on 7 of 20 requests. In the prerelease Mescaline browser evaluation, the no-skill control produced a working rental site; Mescaline's entry point referenced missing CSS and JavaScript. That result measures delivery, not the visual quality of two finished sites.
 
 [Run your own comparison](evals/README.md)
 

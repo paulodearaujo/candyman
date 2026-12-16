@@ -2,9 +2,16 @@
 
 Read the [release results](RESULTS.md) for the recorded release comparisons. Use the text runner for response quality and the artifact protocol below when the answer is a working site.
 
-## Text cases
+## Choose what to run
 
-[evals.json](evals.json) contains sample tasks for each mode and a mixed-mode example. The case IDs are stable; gaps are intentional. Use fresh tasks for an independent blind evaluation.
+[evals.json](evals.json) contains English regression cases. Case IDs are stable; gaps are intentional. Run the smallest slice that covers the change. These known requests are for iteration, not independent evidence.
+
+| Mode | Small regression slice | What to check |
+| --- | --- | --- |
+| Mushrooms | Text `12`, `18`, `124`, `125`, `126` | Useful new approaches across coordination, explanation and play. Check a structured deliverable and an exact edit separately from creativity. |
+| MDMA | Text `122`, `123`, `127`, `128` | Match informal and formal voices, preserve meaning with or without a sample, and leave unrelated wording alone in an exact edit. |
+| Mescaline | Text `120`, `129`; browser `rentals`, `watch`, `loom` | Check the web and native design choices they exercise. Select the relevant browser task for a change; use all three only for changes that affect all three. Text briefs do not verify a running interface. |
+| Mixed modes | Text `121` | Check a shared answer without losing the brief when two modes apply. |
 
 ## Inspect without spending money
 
@@ -32,17 +39,25 @@ python3 scripts/run_evals.py score "$out/scores.jsonl"
 python3 scripts/run_evals.py measure "$out/responses.jsonl"
 ```
 
-Remove `--case 1` for the full catalog. Reuse the output files to resume the same experiment. Use a new directory after changing a model, prompt or reference. For a stable model version, pin the `--model` value in the [runner config](runners.example.json) instead of using the moving `sonnet` alias.
+Repeat `--case` for a small slice; omitting it runs the full text catalog. Reuse output files only to resume the same experiment. Use a new directory after changing a model, prompt or reference. Pin the `--model` value in the [runner config](runners.example.json) so the model does not change between arms.
 
 Every generation and judgment starts in a fresh temporary directory with a temporary home and Claude config. Only `PATH`, `LANG`, `SYSTEMROOT` and `ANTHROPIC_API_KEY` can pass through from the parent. The provided runner disables tools, MCP servers, slash commands and session persistence. This isolates agent context, not the operating system. A custom runner can change these guarantees. To check actual session switching rather than answer quality, run `python3 scripts/check_pi_extension.py --runtime omp`.
 
 ## Compare text answers blind
 
-Use the paired responses from the text runner. The generic score above checks broad regressions; use a direct comparison to test whether a mode does its specific job.
+Use the paired responses from the text runner. The generic score above checks broad regressions; use the criteria below to test whether a mode does its specific job.
 
-1. Freeze a set of fresh, realistic requests and decide what success looks like before reading any answers. For `mushrooms`, look for a feasible idea whose mechanism fits the brief. New wording on the same generic idea does not count. For `mdma`, include writing samples from the author, and judge voice separately from whether the rewrite preserves what the author actually said.
-2. Give two independent judges the exact request, the case criteria, and the candidate and baseline responses under neutral labels. Give each judge a fresh review with the order reversed. Each review records one preferred answer or an explicit tie, with a short reason. Neither review sees the other verdicts or knows which answer used the skill.
-3. Map the labels back to the candidate and control. Count each request once: four candidate preferences are a win, four baseline preferences a loss, and four explicit ties a tie. Report any mixture as disagreement and any missing verdict as unjudged. Report all five counts. Don't infer a tie or a win from the average scores.
+1. Use the same prompt, generator, effort and tool access for both arms. Decide the success criteria before seeing answers. Judge creativity by the useful change in mechanism, not new wording on a generic idea. Judge voice against the author's sample or draft, with fidelity to the source checked separately. For any mode, check the requested deliverable independently; a failed deliverable cannot count as an overall win.
+2. Give a judge the exact request, the criteria and the answers under neutral labels. A regression pass needs one blind review per pair; vary which answer is first across cases. Record the concrete reason for each preference or tie. Use direct checks for exact strings, JSON, or other mechanical contracts instead of asking the model to grade them.
+3. For a release claim, use both presentation orders with two independent judges. Start each of the four reviews fresh; show the same brief and criteria but no previous verdict or condition labels. Count each request once: four candidate preferences are a win, four baseline preferences a loss, and four explicit ties a tie. Report any mixture as disagreement and any missing verdict as unjudged. Neither presentation orders nor judges increase the number of independent requests.
+
+## Support a release claim
+
+Freeze the intended population, coverage, primary outcome, smallest useful advantage and cost ceiling before generating held-out cases. Use new, representative English requests in each mode's meaningful task types. Sample within those types; keep exact-control cases and separate deliverable checks out of the preference test. Do not reuse prompts used to tune the reference or pool unrelated modes into one score.
+
+Size the study by **decisive request pairs**, not by calls. As a planning example, a two-sided exact sign test at 5% has about 83% power for a 75/25 preference with 36 decisive pairs, and 86% power for a 70/30 preference with 56. Plan a fixed total above that number based on the expected fraction of decisive pairs. If the ceiling does not buy enough pairs, treat the results as diagnostic and make no superiority claim.
+
+Report all request outcomes alongside the decisive-pair win rate and its 95% exact binomial interval. A high rate among a few decisive pairs cannot stand in for coverage or resolve disagreements. Two generation calls per text case are enough for a single matched sample; reuse those exact answers for every blind review. Budget browser builds and reviews separately. Rerun only the affected slice during iteration, then run the locked confirmation once for the release claim.
 
 ## Browser artifact cases
 

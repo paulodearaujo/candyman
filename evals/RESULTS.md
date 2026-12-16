@@ -4,9 +4,9 @@
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | `mushrooms` | No skill | 20 | 8 | 5 | 0 | 7 |
 
-## Brainstorming
+## Brainstorming: original 2.0 reference
 
-We screened 20 English brainstorming requests from [Allen AI's WildChat-1M](https://huggingface.co/datasets/allenai/WildChat-1M). Both arms used the same generator tier and request, with no tools, history, or other skills. Only the candidate received Candyman's shared rules and the `mushrooms` reference. Two configured judge roles compared blinded answers in both presentation orders for useful originality, feasibility, and fidelity to the brief. A win, loss, or tie required the same verdict across all four judgments. The other seven cases are disagreements, including splits between a preference and a tie. This screened sample does not establish a consistent advantage.
+We screened 20 English brainstorming requests from [Allen AI's WildChat-1M](https://huggingface.co/datasets/allenai/WildChat-1M). Both arms used the same generator tier and request, with no tools, history, or other skills. Only the candidate received Candyman's shared rules and the original 2.0 `mushrooms` reference. Two configured judge roles compared blinded answers in both presentation orders for useful originality, feasibility, and fidelity to the brief. A win, loss, or tie required the same verdict across all four judgments. The other seven cases are disagreements, including splits between a preference and a tie. This screened sample does not establish a consistent advantage or measure later wording changes.
 
 ## Interface design
 

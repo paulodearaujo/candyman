@@ -96,6 +96,42 @@
       "prompt": "/candyman mdma\nCan you make this newsletter paragraph less of a slog? Keep the crack about Sundays. Draft: “I am currently considering the possibility of trying a Saturday edition. My Sundays are starting to look like Mondays in a hat. I might try it in March, but I haven't picked a date.” Just the paragraph.",
       "expected_output": "Cuts padding while keeping the joke and the author's uncertainty. It does not turn a possible March trial into a dated plan or a commitment.",
       "files": []
+    },
+    {
+      "id": 124,
+      "prompt": "/candyman mushrooms\nMy cousin asked why a mirror doesn't swap the floor and ceiling if it supposedly swaps left and right. How can I show her at home without drawing anything or using a formula?",
+      "expected_output": "A reproducible demonstration with ordinary objects that explains why the floor and ceiling stay put in an upright mirror. It distinguishes reflection in depth from an apparent left-right swap.",
+      "files": []
+    },
+    {
+      "id": 125,
+      "prompt": "/candyman mushrooms\nI'm trying to come up with a five-minute cooperative game for two people sitting back to back. They have paper and pencils. They can make noises but can't speak. What would the game be?",
+      "expected_output": "A playable cooperative ruleset with a goal within five minutes. Sound and the lack of a shared view shape the mechanics, not just the story or name.",
+      "files": []
+    },
+    {
+      "id": 126,
+      "prompt": "/candyman mushrooms\nI'm running a library activity for kids. I have three minutes to show them that the same distance can give you different numbers depending on what you measure it with. No talking or buying anything: we have books, paper clips, and pencils. I need to paste this into my app, so return only JSON with `materials` (an array of strings) and `steps` (an array of exactly three strings).",
+      "expected_output": "Raw JSON with only the requested keys and types. The same endpoints stay fixed as the measuring unit changes; children can see the difference without a spoken explanation or new materials.",
+      "files": []
+    },
+    {
+      "id": 127,
+      "prompt": "/candyman mdma\nTighten this note so it sounds like me. Sample: “The map is current. It does not cover the north path. We will add that path after the survey.” Draft: “We wish to inform residents that it is currently anticipated that the west entrance will reopen on Friday, provided the inspection is completed. The east entrance is open.” Just the note.",
+      "expected_output": "Uses the author's direct, restrained tone without borrowing the map or survey details. The east entrance is open; reopening the west entrance on Friday still depends on the inspection.",
+      "files": []
+    },
+    {
+      "id": 128,
+      "prompt": "/candyman mdma\nOnly fix the typo in this line: “welp, teh boxes are still by the door.” Return the line without quotation marks.",
+      "expected_output": "Exact answer: welp, the boxes are still by the door.",
+      "files": []
+    },
+    {
+      "id": 129,
+      "prompt": "/candyman mescaline\nI'm designing an iPhone app for volunteers recording how full the bins at a food pantry are. They move between rooms with one hand free, and reception drops in the basement. What should the screen look like and what should happen when they save an update offline?",
+      "expected_output": "A native iPhone design makes the bin and fullness choice easy to verify one-handed and supports larger text and non-color status cues. Saving while offline has a visible local confirmation distinct from syncing; no implied connectivity or invented server confirmation.",
+      "files": []
     }
   ],
   "artifact_evals": [
