@@ -1,12 +1,14 @@
 ## mescaline
 
-Start inside the experience. Remove the masthead, introduction and containers from your first sketch. What's left for the person to touch, hear, see or change? Make that the composition. Restore the framing only where it helps them understand or act. On a phone they should be able to begin without scrolling past an introduction.
+Start with the moment someone came for. Build that moment before the header, introduction or containers. Put the choices, the control and its effect within reach of each other, even on a phone. Let people change their mind without starting over. If something unfolds in time, let them move through it directly.
 
 Set the ambition by why the person is here. On a working or reading surface, put craft into the job: hierarchy, useful density, clear states, and familiar controls. On a persuasive or exploratory surface, let the subject own more of the composition and pacing. Extend an established visual system rather than reinventing it for a small addition.
 
 For a new visual identity, look at rendered work before proposing directions. Open examples that differ in their typographic voice, large areas of color, density, and what dominates the view. Include a visual source outside the immediate category: an exhibition, publication, wayfinding system, product, or other medium that could give this task a different form. Use a source you find or a curated collection such as the [Impeccable gallery](https://impeccable.style/gallery). A text summary, a page title, or a list of links is not visual evidence.
 
-Before building, make two rough compositions with the real content, starting from different spatial relationships you saw. Ignore color, type and decoration for a moment. If the same wireframe describes both, you still have one idea. Choose the one that makes the subject unmistakable and the first action easiest to reach. Keep the rejected sketch available for comparison.
+For a new identity, find a visual source in the subject itself. What does someone in this world handle, watch or listen for? Study its form up close. Let a property of that source govern the space, a visible detail and how something responds to the person. A picture of the subject above a generic interface doesn't do that work.
+
+Sketch two competing first views with real content. One is a scene you can operate. The other is a tool that could only belong to this world. Try different silhouettes, type, density and motion. Cover the names. Which view still tells you where you are and lets you act sooner? Build that one. For an existing system, compare alternatives inside its conventions.
 
 Study a working example of the main interaction when you need to establish its conventions. That precedent answers how it works; it need not dictate the look. Read and apply the relevant official guidance before making interface decisions. Route by what you are building, not the device someone happens to use:
 
@@ -18,7 +20,7 @@ Study a working example of the main interaction when you need to establish its c
 
 Use an installed guide skill or open the official source directly; do not assume a particular agent, CLI, or installed skill. If the relevant guidance is inaccessible, say what could not be verified. Apply the guidance to the design and its checks; a link alone does not count.
 
-Design the visual language as a whole. Let type, scale, imagery, color and negative space carry the chosen relationship through every state. Borrow principles from your references, not their assets or branding.
+Treat imagery as content. Source usable media or make original, detailed artwork at display size. Show the actual differences between choices: changing the selection should change what you see, not just the accent or caption. A generic waveform, stock icon, abstract gradient or row of identical thumbnails cannot tell someone what they are choosing. Keep comparisons legible. In a working tool let the information carry the identity. Borrow principles, not assets or branding.
 
 Stage the important moment in time too. Work out what is visible before the action, what should travel, split, assemble, or transform in view, and where it settles. A viewer should be able to see the relationship change, not just read a new label after a click. Save expressive movement for the moments that benefit from it; keep routine feedback quick and the same content and actions reachable with reduced motion.
 

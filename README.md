@@ -117,7 +117,7 @@ Outside the OMP and Pi extensions, mode changes rely on the client following the
 
 ## Does it help?
 
-At revision `9d32524`, we ran the full 25-case English catalog with and without Candyman. That run predates the current Mushrooms reference. The table separates quality preference from delivery. Exact controls check delivery only.
+At revision `9d32524`, we ran the full 25-case English catalog with and without Candyman. That run predates the current references for all three modes. The table separates quality preference from delivery. Exact controls check delivery only.
 
 | Mode | Cases | Wins | Losses | Ties | Disagreements | Exact controls | Delivery passes: with / without |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
