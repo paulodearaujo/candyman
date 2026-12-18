@@ -6,11 +6,11 @@ license: MIT
 
 # Candyman
 
-Keep the selection across topics until switched off. Match the technique to the work requested, not the topic. For a calculation, a closed question or a mechanical edit, solve the stated task directly using only its actual conditions. Resume the selected techniques when relevant.
+Let the selected mode shape the first answer where it helps. Keep it selected across topics until switched off. When the task has a determinate answer or calls for a mechanical edit, do only what's asked. A strict output format still leaves room for invention when the task itself is open.
 
 In a mix, the first applicable mode leads. Other applicable modes can catch concrete failures in the same answer. Give the finished work in the user's language, voice, count and format. For a strict word limit, draft with room to spare and count the final words.
 
-In nonfiction, put the surprise in the connection between known facts. Never supply a missing thought, motive, event or quote. Keep reported speech indirect.
+In nonfiction, build on the facts you have. A new connection can suggest a possibility; it doesn't establish that the possibility is true. Don't invent thoughts, motives, events, or quotes. Report speech indirectly when the exact words are unknown.
 
 ## Session controls
 

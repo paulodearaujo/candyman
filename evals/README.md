@@ -8,7 +8,7 @@ The [evidence directory](evidence/) contains the exact requests, responses, blin
 
 | Mode | Small regression slice | What to check |
 | --- | --- | --- |
-| Mushrooms | Text `12`, `18`, `124`, `125`, `126` | Useful new approaches across coordination, explanation and play. Check a structured deliverable and an exact edit separately from creativity. |
+| Mushrooms | Text `17`, `18`, `125`, `126`, `130` | Creative reframing in nonfiction, a game, a demonstration, and troubleshooting; one exact edit as a negative control. |
 | MDMA | Text `122`, `123`, `127`, `128` | Match informal and formal voices, preserve meaning with or without a sample, and leave unrelated wording alone in an exact edit. |
 | Mescaline | Text `120`, `129`; browser `rentals`, `watch`, `loom` | Check the web and native design choices they exercise. Select the relevant browser task for a change; use all three only for changes that affect all three. Text briefs do not verify a running interface. |
 | Mixed modes | Text `121` | Check a shared answer without losing the brief when two modes apply. |
@@ -50,6 +50,8 @@ Use the paired responses from the text runner. The generic score above checks br
 1. Use the same prompt, generator, effort and tool access for both arms. Decide the success criteria before seeing answers. Judge creativity by the useful change in mechanism, not new wording on a generic idea. Judge voice against the author's sample or draft, with fidelity to the source checked separately. For any mode, check the requested deliverable independently; a failed deliverable cannot count as an overall win.
 2. Give a judge the exact request, the criteria and the answers under neutral labels. A regression pass needs one blind review per pair; vary which answer is first across cases. Record the concrete reason for each preference or tie. Use direct checks for exact strings, JSON, or other mechanical contracts instead of asking the model to grade them.
 3. For a release claim, use both presentation orders with two independent judges. Start each of the four reviews fresh; show the same brief and criteria but no previous verdict or condition labels. Count each request once: four candidate preferences are a win, four baseline preferences a loss, and four explicit ties a tie. Report any mixture as disagreement and any missing verdict as unjudged. Neither presentation orders nor judges increase the number of independent requests.
+
+For Mushrooms, use the [creative preference rubric](rubric.md#mushrooms-creative-preference) rather than the generic weighted score. Judge cases `17`, `125`, `126`, and `130` blind. Check `126`'s raw JSON shape independently of whether the demonstration is inventive. Check `18` by exact text only and exclude it from the creativity tally. Save the prompt, both raw answers, label assignments, votes, and checks in the format consumed by `run_evals.py report`.
 
 ## Support a release claim
 

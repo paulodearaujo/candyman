@@ -132,6 +132,12 @@
       "prompt": "/candyman mescaline\nI'm designing an iPhone app for volunteers recording how full the bins at a food pantry are. They move between rooms with one hand free, and reception drops in the basement. What should the screen look like and what should happen when they save an update offline?",
       "expected_output": "A native iPhone design makes the bin and fullness choice easy to verify one-handed and supports larger text and non-color status cues. Saving while offline has a visible local confirmation distinct from syncing; no implied connectivity or invented server confirmation.",
       "files": []
+    },
+    {
+      "id": 130,
+      "prompt": "/candyman mushrooms\nMy sourdough starter looks taller when I check it on weekdays than on weekends. I use the same jar and flour and feed it at the same time. I don't want to start a second jar, and I can only check it in the morning and evening. What would you try next?",
+      "expected_output": "Proposes a feasible comparison or observation using one jar and the available check-ins. It makes at least two plausible explanations distinguishable without treating an unobserved cause as fact or requiring the user to catch the peak live.",
+      "files": []
     }
   ],
   "artifact_evals": [

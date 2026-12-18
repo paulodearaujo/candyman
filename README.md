@@ -18,7 +18,7 @@ This installs the skill and its references, not the full plugin. Select your cli
 
 | When you want to… | Order | What it does |
 | --- | --- | --- |
-| Find a fresh approach | [mushrooms](skills/candyman/references/mushrooms.md) | Changes one detail in the brief to see which ideas actually fit. |
+| Think outside the box | [mushrooms](skills/candyman/references/mushrooms.md) | Finds possibilities the obvious answer hides. |
 | Design an interface with a point of view | [mescaline](skills/candyman/references/mescaline.md) (WIP) | Consults platform guidance, explores visual directions, and checks the result on its target platform. |
 | Rewrite a draft so it still sounds like you | [mdma](skills/candyman/references/mdma.md) (WIP) | Keeps the writer's rhythm and details while cutting filler. Start with `/candyman mdma`. |
 
@@ -117,7 +117,7 @@ Outside the OMP and Pi extensions, mode changes rely on the client following the
 
 ## Does it help?
 
-We ran the full 25-case English catalog with and without Candyman. The table separates quality preference from delivery. Exact controls check delivery only.
+At revision `9d32524`, we ran the full 25-case English catalog with and without Candyman. That run predates the current Mushrooms reference. The table separates quality preference from delivery. Exact controls check delivery only.
 
 | Mode | Cases | Wins | Losses | Ties | Disagreements | Exact controls | Delivery passes: with / without |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
